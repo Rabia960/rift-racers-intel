@@ -1,12 +1,11 @@
 {
-"name": "rift-racers",
+"name": "rift-racers-intel",
 "version": "1.0.0",
 "description": "RIFT RACERS — Race Fast. Restore the Future. Built for CMRIT x Intel Game for Good 2026 (Track 3: Humanity XP).",
 "private": true,
 "scripts": {
 "dev": "npx serve .",
-"start": "npx serve .",
-"build": "echo 'Zero-build static bundle ready for Vercel/Netlify/GitHub Pages deployment'"
+"start": "npx serve ."
 },
 "keywords": [
 "intel-game-for-good-2026",
