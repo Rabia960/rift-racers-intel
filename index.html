@@ -1,0 +1,3208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RIFT RACERS — Race Fast.Restore the Future.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #080D1B;
+      --deep-blue: #101B32;
+      --cyan: #35DDF5;
+      --violet: #9272F2;
+      --silver: #D8E0EA;
+      --orange: #FF9B55;
+    }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--navy);
+      color: var(--silver);
+      font-family: 'Rajdhani', sans-serif;
+    }
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+    #game-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--navy);
+    }
+    canvas#race-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    /* Architectural Glassmorphism Panels */
+    .rift-panel {
+      background: linear-gradient(160deg, rgba(16, 27, 50, 0.92) 0%, rgba(8, 13, 27, 0.96) 100%);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(53, 221, 245, 0.28);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(216, 224, 234, 0.14);
+    }
+    .rift-card {
+      background: rgba(16, 27, 50, 0.72);
+      border: 1px solid rgba(146, 114, 242, 0.28);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rift-card:hover {
+      border-color: var(--cyan);
+      background: rgba(22, 37, 68, 0.88);
+      transform: translateY(-2px);
+    }
+    .rift-btn {
+      position: relative;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, rgba(53, 221, 245, 0.16) 0%, rgba(146, 114, 242, 0.22) 100%);
+      border: 1px solid rgba(53, 221, 245, 0.55);
+      color: var(--silver);
+      transition: all 0.16s ease;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(8, 13, 27, 0.5);
+    }
+    .rift-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(53, 221, 245, 0.34) 0%, rgba(146, 114, 242, 0.4) 100%);
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 22px rgba(53, 221, 245, 0.35);
+      transform: translateY(-1px);
+    }
+    .rift-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .rift-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      border-color: rgba(216, 224, 234, 0.2);
+    }
+    .rift-btn-primary {
+      background: linear-gradient(135deg, #35DDF5 0%, #9272F2 100%);
+      border: 1px solid #D8E0EA;
+      color: #080D1B;
+      font-weight: 800;
+      box-shadow: 0 0 24px rgba(53, 221, 245, 0.4);
+    }
+    .rift-btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #67e8f9 0%, #a78bfa 100%);
+      color: #080D1B;
+      box-shadow: 0 0 32px rgba(53, 221, 245, 0.65);
+    }
+    .rift-btn-orange {
+      background: linear-gradient(135deg, rgba(255, 155, 85, 0.22) 0%, rgba(146, 114, 242, 0.22) 100%);
+      border-color: var(--orange);
+      color: #FF9B55;
+    }
+    .rift-btn-orange:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(255, 155, 85, 0.4) 0%, rgba(146, 114, 242, 0.35) 100%);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(255, 155, 85, 0.4);
+    }
+    .metallic-title {
+      background: linear-gradient(180deg, #FFFFFF 0%, #D8E0EA 48%, #35DDF5 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 24px rgba(53, 221, 245, 0.35));
+    }
+    /* Custom Range Sliders */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: rgba(8, 13, 27, 0.9);
+      height: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(53, 221, 245, 0.3);
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #35DDF5;
+      border: 2px solid #D8E0EA;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(53, 221, 245, 0.8);
+    }
+    /* Interactive Keycap Styling (Lights up on physical keypress) */
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 5px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: #080D1B;
+      color: #D8E0EA;
+      border: 1px solid rgba(53, 221, 245, 0.35);
+      border-bottom-width: 2.5px;
+      transition: all 0.08s ease;
+    }
+    .keycap.active-key {
+      background: #35DDF5;
+      color: #080D1B;
+      border-color: #FFFFFF;
+      box-shadow: 0 0 14px rgba(53, 221, 245, 0.85);
+      transform: translateY(1px);
+    }
+    .keycap.active-nitro {
+      background: #FF9B55;
+      color: #080D1B;
+      border-color: #FFFFFF;
+      box-shadow: 0 0 14px rgba(255, 155, 85, 0.9);
+      transform: translateY(1px);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #080D1B; }
+    ::-webkit-scrollbar-thumb { background: #35DDF5; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- Main 60 FPS Layered Game Canvas -->
+    <canvas id="race-canvas"></canvas>
+
+    <!-- =================================================================== -->
+    <!-- 1. MAIN MENU OVERLAY                                                -->
+    <!-- =================================================================== -->
+    <div id="screen-menu" class="fixed inset-0 z-20 flex flex-col justify-between p-5 sm:p-8 bg-gradient-to-r from-[#080D1B]/90 via-[#080D1B]/55 to-transparent">
+      <!-- Top Bar: Credits & Quick Audio Mute -->
+      <div class="flex justify-between items-center">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="rift-panel px-4 py-2 rounded-xl flex items-center gap-3">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#35DDF5] shadow-[0_0_10px_#35DDF5]"></span>
+            <span class="text-xs tracking-widest uppercase text-[#D8E0EA]/70 font-semibold">Restoration Credits</span>
+            <span id="menu-credits" class="font-display text-base sm:text-lg font-bold text-[#35DDF5]">0 CR</span>
+          </div>
+          <div class="rift-panel px-3 py-2 rounded-xl hidden md:flex items-center gap-2 border border-[#9272F2]/40">
+            <span class="w-2 h-2 rounded-full bg-[#9272F2] animate-ping"></span>
+            <span class="font-display text-[10px] tracking-widest text-[#D8E0EA]">TRACK 3 // ON-DEVICE ECO-AI ENGINE</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-menu-about" class="rift-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+            <span>📋</span> <span class="hidden sm:inline">TRACK 3 BRIEF</span>
+          </button>
+          <button id="btn-menu-telemetry" class="rift-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+            <span>🧠</span> <span class="hidden sm:inline">AI TELEMETRY [I]</span>
+          </button>
+          <button id="btn-menu-mute" class="rift-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2">
+            <span id="mute-icon">🔊</span> <span class="hidden sm:inline" id="mute-label">AUDIO ON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Center-Left Hero Branding & Navigation -->
+      <div class="max-w-xl my-auto">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#101B32]/90 border border-[#9272F2]/50 mb-3">
+          <span class="w-2 h-2 rounded-full bg-[#9272F2] animate-pulse"></span>
+          <span class="font-display text-[11px] tracking-[0.22em] text-[#D8E0EA]"></span>
+        </div>
+
+        <h1 class="font-display text-5xl sm:text-7xl font-black tracking-wider metallic-title leading-none">
+          RIFT RACERS
+        </h1>
+        <p class="font-display text-sm sm:text-lg tracking-[0.22em] text-[#35DDF5] mt-2 mb-6 uppercase">
+          Race Fast. Restore the Future.
+        </p>
+
+        <!-- Active Sector Preview Pill -->
+        <div class="rift-panel rounded-2xl p-4 mb-6 border-l-4 border-l-[#35DDF5]">
+          <div class="flex justify-between items-center text-xs text-[#D8E0EA]/70 mb-1">
+            <span>SELECTED SECTOR</span>
+            <span id="menu-selected-diff" class="text-[#FF9B55] font-bold">DIFFICULTY: STANDARD</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <div>
+              <div id="menu-selected-level" class="font-display text-lg font-bold text-white">SECTOR 01 — THE FALLEN CITY</div>
+              <div class="text-xs text-[#D8E0EA]/80 mt-0.5">Vehicle: <span id="menu-car-livery" class="text-[#9272F2] font-bold">RIFT X1 (VIOLET STRIPE)</span></div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-[#D8E0EA]/60">RESTORED</div>
+              <div id="menu-selected-restore" class="font-display text-lg font-black text-[#35DDF5]">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Navigation Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="nav-play" class="rift-btn rift-btn-primary py-4 px-6 rounded-xl text-base sm:col-span-2 flex items-center justify-center gap-3">
+            <span>▶</span> LAUNCH RACE
+          </button>
+          <button id="nav-levels" class="rift-btn py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+            <span>🌐</span> LEVEL SELECT
+          </button>
+          <button id="nav-garage" class="rift-btn py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+            <span>⚙</span> GARAGE & TUNING
+          </button>
+          <button id="nav-achievements" class="rift-btn py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+            <span>🏆</span> ACHIEVEMENTS (<span id="menu-ach-count">[0/6]</span>)
+          </button>
+          <button id="nav-settings" class="rift-btn py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+            <span>🎚</span> SETTINGS
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer Controls Quick Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#D8E0EA]/80 border-t border-[#D8E0EA]/10 pt-3">
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+          <span class="flex items-center gap-1.5"><kbd class="keycap" data-keybind="throttle">W / ▲</kbd> Throttle</span>
+          <span class="flex items-center gap-1.5"><kbd class="keycap" data-keybind="brake">S / ▼</kbd> Brake</span>
+          <span class="flex items-center gap-1.5"><kbd class="keycap" data-keybind="laneUp">D / ►</kbd> Upper Lane</span>
+          <span class="flex items-center gap-1.5"><kbd class="keycap" data-keybind="laneDown">A / ◄</kbd> Lower Lane</span>
+          <span class="flex items-center gap-1.5"><kbd class="keycap" data-keybind="jump">SHIFT / J / Z</kbd> Jump</span>
+          <span class="flex items-center gap-1.5"><kbd class="keycap" data-keybind="nitro">SPACE / X</kbd> Nitro</span>
+          <span class="flex items-center gap-1.5"><kbd class="keycap" data-keybind="menuStart">ENTER</kbd> Launch</span>
+        </div>
+        <span class="font-display text-[11px] tracking-widest text-[#9272F2]">INTEL AI TELEMETRY [I] // v2.0</span>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- LIVE INTEL ON-DEVICE AI & HARDWARE TELEMETRY HUD WIDGET             -->
+    <!-- =================================================================== -->
+    <div id="intel-ai-widget" class="fixed top-20 right-4 z-40 w-72 sm:w-80 rift-panel rounded-2xl p-3.5 text-xs pointer-events-auto border border-[#35DDF5]/45 shadow-[0_0_28px_rgba(53,221,245,0.18)]">
+      <div class="flex items-center justify-between border-b border-[#35DDF5]/20 pb-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#35DDF5] animate-pulse"></span>
+          <span class="font-display text-[11px] font-black tracking-wider text-white">ON-DEVICE ECO-AI ENGINE</span>
+        </div>
+        <button id="btn-close-telemetry" class="text-[10px] font-display text-[#D8E0EA]/70 hover:text-white px-1.5 py-0.5 rounded bg-[#080D1B]">[I] HIDE</button>
+      </div>
+
+      <!-- Hardware & Real-Time Performance Metrics -->
+      <div class="grid grid-cols-3 gap-1.5 mb-2 text-center">
+        <div class="bg-[#080D1B]/90 rounded-lg p-1.5 border border-[#35DDF5]/20">
+          <div class="text-[9px] text-[#D8E0EA]/60 font-bold">FRAME RATE</div>
+          <div id="ai-tel-fps" class="font-display text-xs font-black text-[#35DDF5]">60 FPS</div>
+        </div>
+        <div class="bg-[#080D1B]/90 rounded-lg p-1.5 border border-[#9272F2]/20">
+          <div class="text-[9px] text-[#D8E0EA]/60 font-bold">AI INFERENCE</div>
+          <div id="ai-tel-latency" class="font-display text-xs font-black text-[#9272F2]">0.14 ms</div>
+        </div>
+        <div class="bg-[#080D1B]/90 rounded-lg p-1.5 border border-[#D8E0EA]/20">
+          <div class="text-[9px] text-[#D8E0EA]/60 font-bold">THREADS</div>
+          <div id="ai-tel-cores" class="font-display text-xs font-black text-white">CPU ×8</div>
+        </div>
+      </div>
+
+      <!-- Detected Intel / System Hardware Accelerator -->
+      <div class="bg-[#080D1B]/90 rounded-lg px-2.5 py-1.5 mb-2.5 border border-[#35DDF5]/20 flex items-center justify-between text-[10px]">
+        <span class="text-[#D8E0EA]/65 font-bold">ACCELERATOR</span>
+        <span id="ai-tel-gpu" class="font-display text-[#35DDF5] font-bold truncate max-w-[175px]">DETECTING GPU...</span>
+      </div>
+        <div class="bg-[#080D1B]/90 rounded-lg p-1.5 border border-[#9272F2]/20">
+          <div class="text-[9px] text-[#D8E0EA]/60 font-bold">AI INFERENCE</div>
+          <div id="ai-tel-latency" class="font-display text-xs font-black text-[#9272F2]">0.14 ms</div>
+        </div>
+        <div class="bg-[#080D1B]/90 rounded-lg p-1.5 border border-[#D8E0EA]/20">
+          <div class="text-[9px] text-[#D8E0EA]/60 font-bold">THREADS</div>
+          <div id="ai-tel-cores" class="font-display text-xs font-black text-white">CPU ×8</div>
+        </div>
+      </div>
+
+      <!-- Adaptive Eco-AI Director State -->
+      <div class="bg-[#080D1B]/80 rounded-xl p-2.5 border border-[#9272F2]/30 mb-2">
+        <div class="flex justify-between items-center text-[10px] mb-1">
+          <span class="font-bold text-[#9272F2]">ADAPTIVE ECO-DIRECTOR</span>
+          <span id="ai-tel-mode" class="font-display font-bold text-[#35DDF5]">CALIBRATING</span>
+        </div>
+        <div id="ai-tel-decision" class="text-[11px] text-[#D8E0EA]/90 leading-snug">
+          Analyzing player skill index & atmospheric toxicity levels...
+        </div>
+      </div>
+
+      <!-- Live AI Squadron Utility Behavior -->
+      <div class="flex justify-between items-center text-[10px] text-[#D8E0EA]/75 px-1">
+        <span>SQUADRON AI: <strong id="ai-tel-squad" class="text-white">UTILITY PATHFINDING</strong></span>
+        <span id="ai-tel-skill" class="font-display text-[#FF9B55] font-bold">SKILL 1.00×</span>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TRACK 3: HUMANITY XP — HACKATHON PITCH & ARCHITECTURE MODAL         -->
+    <!-- =================================================================== -->
+    <div id="modal-about" class="fixed inset-0 z-30 hidden flex items-center justify-center p-4 bg-[#080D1B]/85 backdrop-blur-md">
+      <div class="rift-panel rounded-2xl p-6 w-full max-w-3xl max-h-[88vh] overflow-y-auto">
+        <div class="flex justify-between items-center border-b border-[#35DDF5]/20 pb-4 mb-5">
+          <div>
+            <div class="font-display text-[11px] tracking-[0.2em] text-[#9272F2]">CMRIT × INTEL GAME FOR GOOD 2026 // TRACK 3</div>
+            <h2 class="font-display text-2xl font-black text-white">HUMANITY XP — CLIMATE & ON-DEVICE AI</h2>
+          </div>
+          <button class="rift-btn px-4 py-2 rounded-xl text-xs font-bold close-modal">✕ CLOSE</button>
+        </div>
+
+        <div class="space-y-4 text-sm text-[#D8E0EA]/90 leading-relaxed">
+          <div class="rift-card rounded-xl p-4 border-l-4 border-l-[#35DDF5]">
+            <h3 class="font-display text-xs font-bold text-[#35DDF5] mb-1">1. SOCIETAL CHALLENGE — CLIMATE & URBAN ECOLOGICAL COLLAPSE</h3>
+            <p>
+              <strong>RIFT RACERS</strong> transforms high-speed arcade racing into an interactive environmental restoration simulation. Players pilot the <strong>RIFT X1</strong> eco-interceptor across three polluted biomes—collecting Clean Energy Cells, Water Purification Capsules, and Bio-Seed Pods that visibly heal skies, towers, toxic reservoirs, and forests in real time.
+            </p>
+          </div>
+
+          <div class="rift-card rounded-xl p-4 border-l-4 border-l-[#9272F2]">
+            <h3 class="font-display text-xs font-bold text-[#9272F2] mb-1">2. ON-DEVICE NEURAL ECO-AI DIRECTOR & SQUADRON PATHFINDING</h3>
+            <p>
+              Running natively at 60 FPS with sub-millisecond inference on Intel-powered Windows PCs:
+              <br>• <strong>Adaptive Eco-AI Director:</strong> Monitors player skill index and ecosystem restoration trajectory in real time, autonomously clearing hazards and deploying targeted Bio-Recovery clusters when toxicity spikes.
+              <br>• <strong>Utility-Based AI Squadron:</strong> Three AI racers evaluate multi-criteria lane utility scores (collision risk, collectible reward, and tactical drafting) every 350ms.
+            </p>
+          </div>
+
+          <div class="rift-card rounded-xl p-4 border-l-4 border-l-[#FF9B55]">
+            <h3 class="font-display text-xs font-bold text-[#FF9B55] mb-1">3. MEASURABLE IMPACT TELEMETRY</h3>
+            <p>
+              Every race concludes with an auditable <strong>Environmental Restoration Report</strong> quantifying resources recovered, ecosystem restoration percentage, and autonomous AI interventions, alongside a live toggleable <strong>Intel AI Telemetry Widget [I]</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 2. LEVEL SELECTION MODAL                                            -->
+    <!-- =================================================================== -->
+    <div id="modal-levels" class="fixed inset-0 z-30 hidden flex items-center justify-center p-4 bg-[#080D1B]/85 backdrop-blur-md">
+      <div class="rift-panel rounded-2xl p-6 w-full max-w-5xl max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center border-b border-[#35DDF5]/20 pb-4 mb-5">
+          <div>
+            <h2 class="font-display text-2xl font-black text-white">SECTOR SELECTION</h2>
+            <p class="text-sm text-[#D8E0EA]/75">Choose a devastated zone to race and restore its ecosystem</p>
+          </div>
+          <button class="rift-btn px-4 py-2 rounded-xl text-xs font-bold close-modal">✕ CLOSE</button>
+        </div>
+
+        <div id="levels-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 3. GARAGE & RIFT X1 CUSTOMIZATION MODAL                             -->
+    <!-- =================================================================== -->
+    <div id="modal-garage" class="fixed inset-0 z-30 hidden flex items-center justify-center p-4 bg-[#080D1B]/85 backdrop-blur-md">
+      <div class="rift-panel rounded-2xl p-6 w-full max-w-5xl max-h-[92vh] overflow-y-auto">
+        <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[#35DDF5]/20 pb-4 mb-5">
+          <div>
+            <h2 class="font-display text-2xl font-black text-white">RIFT X1 GARAGE & TUNING</h2>
+            <p class="text-sm text-[#D8E0EA]/75">Upgrade performance subsystems and customize pearl-silver chassis trim</p>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-right">
+              <div class="text-[11px] text-[#D8E0EA]/60 uppercase">Available Credits</div>
+              <div id="garage-credits" class="font-display text-xl font-black text-[#35DDF5]">0 CR</div>
+            </div>
+            <button class="rift-btn px-4 py-2 rounded-xl text-xs font-bold close-modal">✕ DONE</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Live RIFT X1 Preview & Stats -->
+          <div class="lg:col-span-5 flex flex-col justify-between rift-card rounded-2xl p-4">
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-display text-sm font-bold text-[#35DDF5]">CHASSIS: RIFT X1</span>
+                <span id="garage-livery-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-[#9272F2]/25 text-[#D8E0EA] border border-[#9272F2]/50">VIOLET STRIPE</span>
+              </div>
+              <div class="relative w-full h-44 rounded-xl bg-[#080D1B] border border-[#35DDF5]/20 overflow-hidden mb-4 flex items-center justify-center">
+                <canvas id="garage-preview-canvas" width="380" height="176" class="w-full h-full"></canvas>
+              </div>
+
+              <!-- Live Stat Bars -->
+              <div class="space-y-2.5 text-xs mb-4">
+                <div>
+                  <div class="flex justify-between mb-1"><span class="text-[#D8E0EA]/80">TOP SPEED</span><span id="stat-speed-val" class="font-display font-bold text-[#35DDF5]">360 KM/H</span></div>
+                  <div class="h-2 bg-[#080D1B] rounded-full overflow-hidden"><div id="stat-speed-bar" class="h-full bg-[#35DDF5]" style="width: 60%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span class="text-[#D8E0EA]/80">ACCELERATION</span><span id="stat-accel-val" class="font-display font-bold text-[#9272F2]">LVL 1</span></div>
+                  <div class="h-2 bg-[#080D1B] rounded-full overflow-hidden"><div id="stat-accel-bar" class="h-full bg-[#9272F2]" style="width: 50%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span class="text-[#D8E0EA]/80">MAG-LEV HANDLING</span><span id="stat-hand-val" class="font-display font-bold text-[#D8E0EA]">LVL 1</span></div>
+                  <div class="h-2 bg-[#080D1B] rounded-full overflow-hidden"><div id="stat-hand-bar" class="h-full bg-[#D8E0EA]" style="width: 50%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span class="text-[#D8E0EA]/80">PLASMA NITRO CAPACITY</span><span id="stat-nitro-val" class="font-display font-bold text-[#FF9B55]">100%</span></div>
+                  <div class="h-2 bg-[#080D1B] rounded-full overflow-hidden"><div id="stat-nitro-bar" class="h-full bg-[#FF9B55]" style="width: 55%"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Livery Accent Selector -->
+            <div>
+              <div class="font-display text-[11px] tracking-widest text-[#D8E0EA]/70 mb-2">RACING STRIPE & ACCENT LIVERY</div>
+              <div id="livery-buttons" class="grid grid-cols-4 gap-2">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Subsystem Upgrades -->
+          <div class="lg:col-span-7 flex flex-col justify-between">
+            <div id="garage-upgrades-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 4. ACHIEVEMENTS MODAL                                               -->
+    <!-- =================================================================== -->
+    <div id="modal-achievements" class="fixed inset-0 z-30 hidden flex items-center justify-center p-4 bg-[#080D1B]/85 backdrop-blur-md">
+      <div class="rift-panel rounded-2xl p-6 w-full max-w-3xl max-h-[88vh] overflow-y-auto">
+        <div class="flex justify-between items-center border-b border-[#35DDF5]/20 pb-4 mb-5">
+          <div>
+            <h2 class="font-display text-2xl font-black text-white">MISSION ACHIEVEMENTS</h2>
+            <p class="text-sm text-[#D8E0EA]/75">Milestones unlocked across your restoration campaign</p>
+          </div>
+          <button class="rift-btn px-4 py-2 rounded-xl text-xs font-bold close-modal">✕ CLOSE</button>
+        </div>
+        <div id="achievements-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 5. SETTINGS MODAL                                                   -->
+    <!-- =================================================================== -->
+    <div id="modal-settings" class="fixed inset-0 z-30 hidden flex items-center justify-center p-4 bg-[#080D1B]/85 backdrop-blur-md">
+      <div class="rift-panel rounded-2xl p-6 w-full max-w-md">
+        <div class="flex justify-between items-center border-b border-[#35DDF5]/20 pb-3 mb-5">
+          <h2 class="font-display text-xl font-black text-white">SYSTEM & AUDIO SETTINGS</h2>
+          <button class="rift-btn px-3 py-1.5 rounded-lg text-xs font-bold close-modal">✕</button>
+        </div>
+
+        <div class="space-y-4 text-sm mb-6">
+          <div>
+            <div class="flex justify-between mb-1.5">
+              <span class="font-bold text-[#D8E0EA]">MASTER VOLUME</span>
+              <span id="set-master-val" class="font-display text-[#35DDF5]">80%</span>
+            </div>
+            <input id="set-master" type="range" min="0" max="100" value="80" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between mb-1.5">
+              <span class="font-bold text-[#D8E0EA]">SYNTHWAVE MUSIC</span>
+              <span id="set-music-val" class="font-display text-[#9272F2]">65%</span>
+            </div>
+            <input id="set-music" type="range" min="0" max="100" value="65" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between mb-1.5">
+              <span class="font-bold text-[#D8E0EA]">ENGINE & SFX</span>
+              <span id="set-sfx-val" class="font-display text-[#FF9B55]">85%</span>
+            </div>
+            <input id="set-sfx" type="range" min="0" max="100" value="85" class="w-full" />
+          </div>
+          <div class="pt-2 border-t border-[#D8E0EA]/10 flex items-center justify-between">
+            <span class="font-bold text-[#D8E0EA]">MUTE ALL AUDIO</span>
+            <button id="set-mute-toggle" class="rift-btn px-4 py-1.5 rounded-lg text-xs font-bold">UNMUTED</button>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center pt-3 border-t border-[#D8E0EA]/10">
+          <button id="btn-reset-save" class="rift-btn rift-btn-orange px-3.5 py-2 rounded-lg text-xs font-bold">RESET SAVE DATA</button>
+          <button class="rift-btn rift-btn-primary px-5 py-2 rounded-lg text-xs font-bold close-modal">APPLY</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 6. ACTIVE GAMEPLAY HUD                                              -->
+    <!-- =================================================================== -->
+    <div id="gameplay-hud" class="fixed inset-0 z-20 hidden pointer-events-none flex flex-col justify-between p-3 sm:p-5">
+      <!-- Top HUD Row -->
+      <div class="flex flex-wrap items-start justify-between gap-2.5">
+        <!-- Position & Timer -->
+        <div class="rift-panel rounded-xl px-4 py-2.5 flex items-center gap-4">
+          <div>
+            <div class="text-[10px] tracking-widest text-[#D8E0EA]/60 font-bold">POSITION</div>
+            <div class="font-display text-2xl sm:text-3xl font-black text-white leading-none">
+              <span id="hud-pos" class="text-[#35DDF5]">1st</span><span class="text-sm text-[#D8E0EA]/60">/4</span>
+            </div>
+          </div>
+          <div class="h-8 w-px bg-[#D8E0EA]/15"></div>
+          <div>
+            <div class="text-[10px] tracking-widest text-[#D8E0EA]/60 font-bold">RACE TIME</div>
+            <div id="hud-timer" class="font-display text-lg sm:text-xl font-bold text-[#D8E0EA]">00:00.0</div>
+          </div>
+        </div>
+
+        <!-- Center: Track Progress & Environmental Restoration -->
+        <div class="rift-panel rounded-xl p-2.5 sm:p-3 flex-1 min-w-[240px] max-w-xl mx-auto">
+          <!-- Track Distance Bar with Live Racer Dots -->
+          <div class="flex justify-between items-center text-[11px] font-bold mb-1">
+            <span id="hud-level-title" class="font-display text-[#35DDF5]">SECTOR 01: THE FALLEN CITY</span>
+            <span id="hud-dist-pct" class="font-display text-[#D8E0EA]">0%</span>
+          </div>
+          <div class="relative w-full h-2.5 bg-[#080D1B] rounded-full border border-[#D8E0EA]/20 mb-2.5">
+            <div id="hud-dist-bar" class="h-full bg-gradient-to-r from-[#9272F2] to-[#35DDF5] rounded-full" style="width: 0%"></div>
+            <!-- AI & Player Markers -->
+            <div id="marker-ai-0" class="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#FF9B55] border border-black" style="left: 0%"></div>
+            <div id="marker-ai-1" class="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#9272F2] border border-black" style="left: 0%"></div>
+            <div id="marker-ai-2" class="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#D8E0EA] border border-black" style="left: 0%"></div>
+            <div id="marker-player" class="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#35DDF5] border-2 border-white shadow-[0_0_8px_#35DDF5]" style="left: 0%"></div>
+          </div>
+
+          <!-- Environmental Restoration Meter -->
+          <div class="flex justify-between items-center text-[11px] font-bold mb-1">
+            <span class="text-[#D8E0EA]">ECOSYSTEM RESTORATION</span>
+            <span id="hud-restore-pct" class="font-display text-[#35DDF5]">10%</span>
+          </div>
+          <div class="w-full h-2 bg-[#080D1B] rounded-full overflow-hidden border border-[#35DDF5]/30">
+            <div id="hud-restore-bar" class="h-full bg-gradient-to-r from-[#FF9B55] via-[#9272F2] to-[#35DDF5] transition-all duration-200" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <!-- Right: Resources Collected & Pause Button -->
+        <div class="flex items-start gap-2 pointer-events-auto">
+          <div class="rift-panel rounded-xl px-3.5 py-2 hidden sm:flex items-center gap-3 text-xs">
+            <div class="text-center">
+              <div class="text-[10px] text-[#35DDF5] font-bold">CELLS</div>
+              <div id="hud-res-energy" class="font-display font-bold text-white">0</div>
+            </div>
+            <div class="text-center">
+              <div class="text-[10px] text-[#9272F2] font-bold">WATER</div>
+              <div id="hud-res-water" class="font-display font-bold text-white">0</div>
+            </div>
+            <div class="text-center">
+              <div class="text-[10px] text-[#D8E0EA] font-bold">SEEDS</div>
+              <div id="hud-res-seeds" class="font-display font-bold text-white">0</div>
+            </div>
+          </div>
+          <button id="btn-hud-telemetry" class="rift-btn px-3 py-3 rounded-xl text-xs font-bold" title="Toggle Intel Eco-AI Telemetry [I]">🧠 AI</button>
+          <button id="btn-hud-pause" class="rift-btn px-3.5 py-3 rounded-xl text-xs font-bold">⏸ PAUSE</button>
+        </div>
+      </div>
+
+      <!-- Bottom HUD Row: Speedometer, Nitro & Touch Controls -->
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <!-- Touch/Click + Live Keycap Telemetry Strip -->
+        <div class="flex flex-col gap-1.5 pointer-events-auto">
+          <div class="rift-panel rounded-xl px-3 py-1.5 hidden md:flex items-center gap-2.5 text-[11px] text-[#D8E0EA]/85">
+            <span class="flex items-center gap-1"><kbd class="keycap" data-keybind="throttle">W/▲</kbd> Gas</span>
+            <span class="flex items-center gap-1"><kbd class="keycap" data-keybind="brake">S/▼</kbd> Brake</span>
+            <span class="flex items-center gap-1"><kbd class="keycap" data-keybind="laneUp">D/►</kbd> Up</span>
+            <span class="flex items-center gap-1"><kbd class="keycap" data-keybind="laneDown">A/◄</kbd> Down</span>
+            <span class="flex items-center gap-1"><kbd class="keycap" data-keybind="jump">SHIFT/J</kbd> Jump</span>
+            <span class="flex items-center gap-1"><kbd class="keycap" data-keybind="pause">ESC/P</kbd> Pause</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="ctrl-lane-up" class="rift-btn w-11 h-11 rounded-xl font-display font-bold text-sm flex items-center justify-center" title="Upper Lane (D / Right Arrow)">▲</button>
+            <button id="ctrl-lane-down" class="rift-btn w-11 h-11 rounded-xl font-display font-bold text-sm flex items-center justify-center" title="Lower Lane (A / Left Arrow)">▼</button>
+            <button id="ctrl-jump" class="rift-btn px-3.5 h-11 rounded-xl font-display font-bold text-xs tracking-wider" title="Jump (Shift / J / Z)">⤒ JUMP</button>
+          </div>
+        </div>
+
+        <!-- Center Telemetry Cluster: Digital Speedometer & Nitro Gauge -->
+        <div class="rift-panel rounded-2xl px-5 py-3 flex items-center gap-5 mx-auto">
+          <div>
+            <div class="text-[10px] tracking-widest text-[#D8E0EA]/65 font-bold">VELOCITY</div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="hud-speed" class="font-display text-3xl sm:text-4xl font-black text-white">000</span>
+              <span class="font-display text-xs font-bold text-[#35DDF5]">KM/H</span>
+            </div>
+          </div>
+
+          <div class="h-10 w-px bg-[#D8E0EA]/15"></div>
+
+          <div class="w-36 sm:w-48">
+            <div class="flex justify-between items-center text-[11px] font-bold mb-1">
+              <span class="flex items-center gap-1.5 text-[#FF9B55]">NITRO <kbd class="keycap" data-keybind="nitro">SPACE</kbd></span>
+              <span id="hud-nitro-pct" class="font-display text-white">100%</span>
+            </div>
+            <div class="w-full h-3 bg-[#080D1B] rounded-full overflow-hidden border border-[#FF9B55]/40 p-0.5">
+              <div id="hud-nitro-bar" class="h-full rounded-full bg-gradient-to-r from-[#9272F2] via-[#35DDF5] to-[#FF9B55]" style="width: 100%"></div>
+            </div>
+            <div id="hud-nitro-status" class="text-[10px] text-[#35DDF5] font-semibold mt-0.5 tracking-wider">PLASMA READY</div>
+          </div>
+        </div>
+
+        <!-- Right Touch Nitro & Gas -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+          <button id="ctrl-nitro" class="rift-btn rift-btn-orange px-5 h-12 rounded-xl font-display font-bold text-xs tracking-wider">🔥 NITRO</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 7. PAUSE MENU OVERLAY                                               -->
+    <!-- =================================================================== -->
+    <div id="modal-pause" class="fixed inset-0 z-30 hidden flex items-center justify-center p-4 bg-[#080D1B]/80 backdrop-blur-md">
+      <div class="rift-panel rounded-2xl p-6 w-full max-w-md text-center">
+        <div class="font-display text-xs tracking-[0.25em] text-[#9272F2] mb-1">TELEMETRY SUSPENDED</div>
+        <h2 class="font-display text-2xl font-black text-white mb-4">RACE PAUSED</h2>
+
+        <!-- Keyboard Controls Reference Card -->
+        <div class="rift-card rounded-xl p-3 mb-5 text-left text-xs">
+          <div class="font-display text-[10px] tracking-widest text-[#35DDF5] mb-2">KEYBOARD FLIGHT CONTROLS</div>
+          <div class="grid grid-cols-2 gap-y-1.5 gap-x-3 text-[#D8E0EA]/90">
+            <div class="flex justify-between"><span>Throttle</span><kbd class="keycap">W / ▲</kbd></div>
+            <div class="flex justify-between"><span>Brake</span><kbd class="keycap">S / ▼</kbd></div>
+            <div class="flex justify-between"><span>Upper Lane</span><kbd class="keycap">D / ►</kbd></div>
+            <div class="flex justify-between"><span>Lower Lane</span><kbd class="keycap">A / ◄</kbd></div>
+            <div class="flex justify-between"><span>Jump</span><kbd class="keycap">SHIFT / J / Z</kbd></div>
+            <div class="flex justify-between"><span>Nitro</span><kbd class="keycap">SPACE / X</kbd></div>
+            <div class="flex justify-between"><span>Restart</span><kbd class="keycap">R</kbd></div>
+            <div class="flex justify-between"><span>Mute Audio</span><kbd class="keycap">M</kbd></div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <button id="btn-pause-resume" class="rift-btn rift-btn-primary py-3.5 rounded-xl text-sm">▶ RESUME RACE [ESC]</button>
+          <button id="btn-pause-restart" class="rift-btn py-3 rounded-xl text-xs font-bold">↻ RESTART SECTOR [R]</button>
+          <button id="btn-pause-settings" class="rift-btn py-3 rounded-xl text-xs font-bold">🎚 AUDIO SETTINGS</button>
+          <button id="btn-pause-menu" class="rift-btn rift-btn-orange py-3 rounded-xl text-xs font-bold">⌂ MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 8. RACE RESULTS & ENVIRONMENTAL RESTORATION REPORT                  -->
+    <!-- =================================================================== -->
+    <div id="modal-results" class="fixed inset-0 z-30 hidden flex items-center justify-center p-4 bg-[#080D1B]/85 backdrop-blur-md">
+      <div class="rift-panel rounded-2xl p-6 w-full max-w-2xl max-h-[92vh] overflow-y-auto">
+        <div class="flex flex-wrap justify-between items-start gap-3 border-b border-[#35DDF5]/25 pb-4 mb-5">
+          <div>
+            <div id="res-subtitle" class="font-display text-xs tracking-[0.2em] text-[#35DDF5] uppercase">SECTOR 01 COMPLETE</div>
+            <h2 id="res-title" class="font-display text-3xl font-black text-white mt-0.5">1ST PLACE — VICTORY</h2>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] text-[#D8E0EA]/60">COMPLETION TIME</div>
+            <div id="res-time" class="font-display text-2xl font-bold text-[#D8E0EA]">01:14.2</div>
+          </div>
+        </div>
+
+        <!-- Environmental Restoration Report Card -->
+        <div class="rift-card rounded-xl p-4 mb-5 border-l-4 border-l-[#35DDF5]">
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-display text-xs font-bold tracking-wider text-[#35DDF5]">ENVIRONMENTAL RESTORATION REPORT</span>
+            <span id="res-restore-badge" class="font-display text-sm font-black text-white">84% RESTORED</span>
+          </div>
+          <div class="w-full h-3 bg-[#080D1B] rounded-full overflow-hidden border border-[#35DDF5]/30 mb-3">
+            <div id="res-restore-bar" class="h-full bg-gradient-to-r from-[#FF9B55] via-[#9272F2] to-[#35DDF5]" style="width: 84%"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="p-2.5 rounded-lg bg-[#080D1B]/80 border border-[#35DDF5]/20">
+              <div class="text-[#35DDF5] font-bold mb-0.5">⚡ ENERGY CELLS</div>
+              <div id="res-cells" class="font-display text-lg font-black text-white">0</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[#080D1B]/80 border border-[#9272F2]/20">
+              <div class="text-[#9272F2] font-bold mb-0.5">💧 WATER CAPSULES</div>
+              <div id="res-water" class="font-display text-lg font-black text-white">0</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[#080D1B]/80 border border-[#D8E0EA]/20">
+              <div class="text-[#D8E0EA] font-bold mb-0.5">🌱 TREE SEEDS</div>
+              <div id="res-seeds" class="font-display text-lg font-black text-white">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rewards & Unlocked Achievements -->
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <div class="rift-card rounded-xl p-3.5">
+            <div class="text-[11px] text-[#D8E0EA]/65">RESTORATION SCORE</div>
+            <div id="res-score" class="font-display text-2xl font-black text-[#9272F2]">14,200</div>
+          </div>
+          <div class="rift-card rounded-xl p-3.5">
+            <div class="text-[11px] text-[#D8E0EA]/65">CREDITS EARNED</div>
+            <div id="res-credits" class="font-display text-2xl font-black text-[#35DDF5]">+650 CR</div>
+          </div>
+        </div>
+
+        <!-- On-Device Eco-AI Impact Summary -->
+        <div class="rift-card rounded-xl p-3.5 mb-5 border border-[#9272F2]/40 text-xs">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-display text-[10px] tracking-widest text-[#9272F2] font-bold">ON-DEVICE ECO-AI SESSION SUMMARY</span>
+            <span id="res-ai-interventions" class="font-display text-[11px] font-bold text-[#35DDF5]">0 ECO-INTERVENTIONS</span>
+          </div>
+          <p id="res-ai-summary" class="text-[#D8E0EA]/85">
+            Adaptive AI balanced hazard density and deployed targeted restoration capsules based on real-time player telemetry.
+          </p>
+        </div>
+
+        <div id="res-achievements-box" class="hidden mb-5 p-3 rounded-xl bg-[#9272F2]/20 border border-[#9272F2]">
+          <div class="font-display text-xs font-bold text-[#35DDF5] mb-1">🏆 NEW ACHIEVEMENT UNLOCKED</div>
+          <div id="res-achievements-text" class="text-sm font-bold text-white"></div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap gap-3">
+          <button id="btn-res-next" class="rift-btn rift-btn-primary py-3.5 px-6 rounded-xl text-sm flex-1">NEXT SECTOR ▶</button>
+          <button id="btn-res-retry" class="rift-btn py-3.5 px-5 rounded-xl text-xs font-bold">↻ RETRY</button>
+          <button id="btn-res-garage" class="rift-btn py-3.5 px-5 rounded-xl text-xs font-bold">⚙ GARAGE</button>
+          <button id="btn-res-menu" class="rift-btn rift-btn-orange py-3.5 px-5 rounded-xl text-xs font-bold">⌂ MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * RIFT RACERS — MODULAR ENGINE ARCHITECTURE
+     * 1. Palette & Configuration Data (Levels, Liveries, Upgrades, Achievements)
+     * 2. SaveSystem (localStorage persistence)
+     * 3. AudioEngine (Web Audio API procedural synthwave + vehicle/UI SFX)
+     * 4. VehicleRenderer (Detailed metallic silver RIFT X1 & AI sports cars)
+     * 5. EnvironmentRenderer (3 distinct parallax worlds + live restoration)
+     * 6. RaceSimulation (Physics, 3-lane switching, jump arc, AI opponents, collisions)
+     * 7. UIController (Menus, Garage, Level Select, Achievements, HUD, Results)
+     * ==========================================================================
+     */
+
+    // --------------------------------------------------------------------------
+    // 1. PALETTE & GAME CONFIGURATION
+    // --------------------------------------------------------------------------
+    const PALETTE = {
+      navy: '#080D1B',
+      deepBlue: '#101B32',
+      cyan: '#35DDF5',
+      violet: '#9272F2',
+      silver: '#D8E0EA',
+      orange: '#FF9B55'
+    };
+
+    const LEVELS = [
+      {
+        id: 0,
+        code: 'SECTOR 01',
+        name: 'THE FALLEN CITY',
+        difficulty: 'STANDARD',
+        length: 6200,
+        aiBaseSpeed: 345,
+        hazardDensity: 1.0,
+        description: 'Polluted metropolis with damaged skyscrapers, flickering neon signs, and collapsed barricades. Restoration clears smog and illuminates tower grids.'
+      },
+      {
+        id: 1,
+        code: 'SECTOR 02',
+        name: 'TOXIC WASTELAND',
+        difficulty: 'CHALLENGING',
+        length: 7800,
+        aiBaseSpeed: 385,
+        hazardDensity: 1.3,
+        description: 'Industrial chemical refineries, bubbling toxic reservoirs, and patrol drones. Restoration purifies sludge into luminous cyan water.'
+      },
+      {
+        id: 2,
+        code: 'SECTOR 03',
+        name: 'THE LAST GREEN FRONTIER',
+        difficulty: 'EXTREME',
+        length: 9400,
+        aiBaseSpeed: 425,
+        hazardDensity: 1.6,
+        description: 'Elevated bio-arcology viaducts, cascading waterfalls, and high-voltage rift pylons. Full restoration triggers aurora canopy blooms.'
+      }
+    ];
+
+    const LIVERIES = [
+      { id: 'violet', name: 'VIOLET STRIPE', stripe: '#9272F2', glow: '#35DDF5', cost: 0 },
+      { id: 'cyan', name: 'CYAN PULSE', stripe: '#35DDF5', glow: '#9272F2', cost: 250 },
+      { id: 'silver', name: 'CHROME STEALTH', stripe: '#FFFFFF', glow: '#35DDF5', cost: 450 },
+      { id: 'orange', name: 'SOLAR AMBER', stripe: '#FF9B55', glow: '#35DDF5', cost: 650 }
+    ];
+
+    const UPGRADES = [
+      {
+        id: 'engine',
+        name: 'TWIN-ION TURBINE',
+        statLabel: 'Top Velocity (+22 KM/H / lvl)',
+        maxLevel: 5,
+        baseCost: 300
+      },
+      {
+        id: 'accel',
+        name: 'MAG-DRIVE INJECTORS',
+        statLabel: 'Acceleration Torque (+14% / lvl)',
+        maxLevel: 5,
+        baseCost: 280
+      },
+      {
+        id: 'handling',
+        name: 'VECTOR GYRO-STABILIZER',
+        statLabel: 'Lane Shift & Jump Recovery (+15% / lvl)',
+        maxLevel: 5,
+        baseCost: 260
+      },
+      {
+        id: 'nitro',
+        name: 'PLASMA NITRO CORE',
+        statLabel: 'Nitro Capacity & Recharge (+18% / lvl)',
+        maxLevel: 5,
+        baseCost: 320
+      }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'first_spark', title: 'FIRST SPARK', desc: 'Complete your first restoration race in any sector.', reward: 150 },
+      { id: 'podium_first', title: 'APEX INTERCEPTOR', desc: 'Finish in 1st Place against the AI racing squadron.', reward: 300 },
+      { id: 'eco_savior', title: 'ECO-SAVIOR', desc: 'Achieve 80% or higher Ecosystem Restoration in a single race.', reward: 400 },
+      { id: 'supersonic', title: 'SUPERSONIC RIFT', desc: 'Reach 440 KM/H using Plasma Nitro Boost.', reward: 250 },
+      { id: 'collector', title: 'RESOURCE VANGUARD', desc: 'Collect 25+ environmental resources in a single run.', reward: 250 },
+      { id: 'master_tuner', title: 'MASTER ENGINEER', desc: 'Upgrade any RIFT X1 subsystem to Level 3 or higher.', reward: 350 }
+    ];
+
+    const AI_OPPONENTS = [
+      { name: 'VEX-04', body: '#B8C4D4', stripe: '#FF9B55', glow: '#FF9B55', speedFactor: 0.96, aggression: 0.7 },
+      { name: 'NYX-09', body: '#9AA8BC', stripe: '#9272F2', glow: '#35DDF5', speedFactor: 1.01, aggression: 0.85 },
+      { name: 'KRONOS', body: '#C7D2E0', stripe: '#35DDF5', glow: '#9272F2', speedFactor: 1.05, aggression: 0.9 }
+    ];
+
+    // --------------------------------------------------------------------------
+    // 2. SAVE SYSTEM (localStorage)
+    // --------------------------------------------------------------------------
+    const STORAGE_KEY = 'rift_racers_hackathon_v1';
+
+    const DEFAULT_SAVE = {
+      credits: 450,
+      selectedLevel: 0,
+      unlockedLevels: [true, false, false],
+      levelStats: [
+        { bestRestore: 0, bestPos: null, bestTime: null },
+        { bestRestore: 0, bestPos: null, bestTime: null },
+        { bestRestore: 0, bestPos: null, bestTime: null }
+      ],
+      selectedLivery: 'violet',
+      unlockedLiveries: ['violet'],
+      upgrades: {
+        engine: 1,
+        accel: 1,
+        handling: 1,
+        nitro: 1
+      },
+      unlockedAchievements: [],
+      settings: {
+        master: 0.8,
+        music: 0.65,
+        sfx: 0.85,
+        muted: false
+      }
+    };
+
+    class SaveSystem {
+      static load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_SAVE,
+            ...parsed,
+            upgrades: { ...DEFAULT_SAVE.upgrades, ...(parsed.upgrades || {}) },
+            settings: { ...DEFAULT_SAVE.settings, ...(parsed.settings || {}) }
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+        }
+      }
+
+      static save(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      static reset() {
+        const fresh = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+        this.save(fresh);
+        return fresh;
+      }
+    }
+
+    let state = SaveSystem.load();
+
+    // --------------------------------------------------------------------------
+    // 3. WEB AUDIO API PROCEDURAL SOUND ENGINE
+    // --------------------------------------------------------------------------
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.musicGain = null;
+        this.sfxGain = null;
+        this.engineOsc = null;
+        this.engineSubOsc = null;
+        this.engineGain = null;
+        this.musicTimer = null;
+        this.step = 0;
+        this.inRace = false;
+      }
+
+      init() {
+        if (this.ctx) {
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.musicGain = this.ctx.createGain();
+        this.sfxGain = this.ctx.createGain();
+
+        this.musicGain.connect(this.masterGain);
+        this.sfxGain.connect(this.masterGain);
+        this.masterGain.connect(this.ctx.destination);
+
+        this.applyVolumes();
+        this.startSynthwaveLoop();
+      }
+
+      applyVolumes() {
+        if (!this.ctx) return;
+        const s = state.settings;
+        const m = s.muted ? 0 : s.master;
+        this.masterGain.gain.setTargetAtTime(m, this.ctx.currentTime, 0.04);
+        this.musicGain.gain.setTargetAtTime(s.music * 0.35, this.ctx.currentTime, 0.04);
+        this.sfxGain.gain.setTargetAtTime(s.sfx * 0.55, this.ctx.currentTime, 0.04);
+      }
+
+      startEngine() {
+        this.init();
+        if (!this.ctx) return;
+        this.inRace = true;
+
+        if (!this.engineOsc) {
+          this.engineOsc = this.ctx.createOscillator();
+          this.engineSubOsc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          this.engineGain = this.ctx.createGain();
+
+          this.engineOsc.type = 'sawtooth';
+          this.engineSubOsc.type = 'triangle';
+          this.engineOsc.frequency.value = 55;
+          this.engineSubOsc.frequency.value = 27.5;
+
+          filter.type = 'lowpass';
+          filter.frequency.value = 240;
+          this.engineGain.gain.value = 0;
+
+          this.engineOsc.connect(filter);
+          this.engineSubOsc.connect(filter);
+          filter.connect(this.engineGain);
+          this.engineGain.connect(this.sfxGain);
+
+          this.engineOsc.start();
+          this.engineSubOsc.start();
+        }
+        this.engineGain.gain.setTargetAtTime(0.11, this.ctx.currentTime, 0.1);
+      }
+
+      updateEngine(speedNorm, isNitro) {
+        if (!this.ctx || !this.engineOsc || !this.inRace) return;
+        const freq = 48 + speedNorm * 68 + (isNitro ? 36 : 0);
+        this.engineOsc.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.06);
+        this.engineSubOsc.frequency.setTargetAtTime(freq * 0.5, this.ctx.currentTime, 0.06);
+        this.engineGain.gain.setTargetAtTime(isNitro ? 0.17 : 0.1, this.ctx.currentTime, 0.06);
+      }
+
+      stopEngine() {
+        this.inRace = false;
+        if (this.engineGain && this.ctx) {
+          this.engineGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+        }
+      }
+
+      playTone(freq, type, duration, gainVal, targetBus, slideFreq = null) {
+        if (!this.ctx || state.settings.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideFreq) {
+          osc.frequency.exponentialRampToValueAtTime(slideFreq, now + duration);
+        }
+        g.gain.setValueAtTime(gainVal, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(g);
+        g.connect(targetBus);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playClick() {
+        this.init();
+        this.playTone(760, 'sine', 0.07, 0.18, this.sfxGain, 1080);
+      }
+
+      playLaneShift() {
+        this.playTone(260, 'triangle', 0.09, 0.14, this.sfxGain, 420);
+      }
+
+      playJump() {
+        this.playTone(190, 'sine', 0.22, 0.22, this.sfxGain, 540);
+      }
+
+      playNitro() {
+        this.playTone(140, 'sawtooth', 0.35, 0.24, this.sfxGain, 480);
+        this.playTone(320, 'triangle', 0.3, 0.16, this.sfxGain, 760);
+      }
+
+      playCollect(type) {
+        if (type === 'energy') {
+          this.playTone(587.33, 'sine', 0.14, 0.22, this.sfxGain, 880);
+          setTimeout(() => this.playTone(1174.66, 'triangle', 0.16, 0.16, this.sfxGain), 50);
+        } else if (type === 'water') {
+          this.playTone(523.25, 'sine', 0.16, 0.22, this.sfxGain, 783.99);
+          setTimeout(() => this.playTone(1046.5, 'sine', 0.18, 0.16, this.sfxGain), 60);
+        } else {
+          this.playTone(440, 'triangle', 0.14, 0.22, this.sfxGain, 659.25);
+          setTimeout(() => this.playTone(880, 'sine', 0.2, 0.18, this.sfxGain), 55);
+        }
+      }
+
+      playCrash() {
+        this.playTone(115, 'sawtooth', 0.32, 0.34, this.sfxGain, 32);
+        this.playTone(75, 'square', 0.26, 0.26, this.sfxGain, 28);
+      }
+
+      playFinish() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, 'triangle', 0.28, 0.22, this.sfxGain), idx * 95);
+        });
+      }
+
+      startSynthwaveLoop() {
+        if (this.musicTimer) return;
+        const bassSeq = [55, 55, 55, 55, 65.41, 65.41, 49.0, 49.0];
+        const leadSeq = [220, 261.63, 329.63, 392, 440, 392, 329.63, 293.66];
+
+        this.musicTimer = setInterval(() => {
+          if (!this.ctx || this.ctx.state !== 'running' || state.settings.muted) return;
+          const idx = this.step % 8;
+          this.playTone(bassSeq[idx], 'sawtooth', 0.18, 0.16, this.musicGain);
+          if (this.inRace || this.step % 2 === 0) {
+            const lead = leadSeq[(this.step * 3) % leadSeq.length];
+            this.playTone(lead, 'triangle', 0.15, this.inRace ? 0.11 : 0.06, this.musicGain);
+          }
+          this.step++;
+        }, 190);
+      }
+    }
+
+    const audio = new AudioEngine();
+
+    // --------------------------------------------------------------------------
+    // 4. DETAILED METALLIC VEHICLE RENDERER (RIFT X1 & AI OPPONENTS)
+    // --------------------------------------------------------------------------
+    function drawFuturisticCar(ctx, opts) {
+      const {
+        x, y, zJump = 0, scale = 1,
+        bodyColor = '#D8E0EA',
+        stripeColor = '#9272F2',
+        glowColor = '#35DDF5',
+        wheelAngle = 0,
+        pitch = 0,
+        isNitro = false,
+        isShielded = false,
+        label = null
+      } = opts;
+
+      ctx.save();
+
+      // 1. Ground Contact Shadow (scales & softens with jump height)
+      const shadowScale = Math.max(0.45, 1 - zJump / 180);
+      const shadowAlpha = Math.max(0.18, 0.55 - zJump / 220);
+      ctx.save();
+      ctx.translate(x, y + 18 * scale);
+      ctx.scale(shadowScale, shadowScale * 0.45);
+      const shGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, 68 * scale);
+      shGrad.addColorStop(0, `rgba(0, 0, 0, ${shadowAlpha})`);
+      shGrad.addColorStop(0.7, `rgba(53, 221, 245, ${shadowAlpha * 0.25})`);
+      shGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = shGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 68 * scale, 24 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Elevate car by zJump
+      ctx.translate(x, y - zJump);
+      ctx.rotate(pitch);
+      ctx.scale(scale, scale);
+
+      // 2. Cyan Headlight Cone Beam
+      const beamGrad = ctx.createLinearGradient(54, 4, 175, 12);
+      beamGrad.addColorStop(0, 'rgba(53, 221, 245, 0.42)');
+      beamGrad.addColorStop(1, 'rgba(53, 221, 245, 0)');
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(54, 1);
+      ctx.lineTo(175, -12);
+      ctx.lineTo(175, 24);
+      ctx.lineTo(54, 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // 3. Nitro / Thruster Exhaust Plume
+      const flameLen = isNitro ? 72 + Math.random() * 24 : 22 + Math.random() * 8;
+      const flameGrad = ctx.createLinearGradient(-56, 4, -56 - flameLen, 4);
+      flameGrad.addColorStop(0, '#FFFFFF');
+      flameGrad.addColorStop(0.25, glowColor);
+      flameGrad.addColorStop(0.7, stripeColor);
+      flameGrad.addColorStop(1, 'rgba(146, 114, 242, 0)');
+      ctx.fillStyle = flameGrad;
+      ctx.beginPath();
+      ctx.moveTo(-54, -1);
+      ctx.lineTo(-56 - flameLen, 4);
+      ctx.lineTo(-54, 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // 4. Rear Aerodynamic Wing / Spoiler
+      ctx.fillStyle = '#101B32';
+      ctx.strokeStyle = stripeColor;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-54, -4);
+      ctx.lineTo(-64, -19);
+      ctx.lineTo(-44, -19);
+      ctx.lineTo(-38, -4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 5. Lower Carbon-Alloy Splitter & Side Skirt
+      ctx.fillStyle = '#101B32';
+      ctx.beginPath();
+      ctx.moveTo(-56, 11);
+      ctx.lineTo(62, 11);
+      ctx.lineTo(66, 15);
+      ctx.lineTo(-58, 15);
+      ctx.closePath();
+      ctx.fill();
+
+      // 6. Main Pearl-Silver Sculpted Sports Car Body
+      const bodyGrad = ctx.createLinearGradient(0, -18, 0, 14);
+      bodyGrad.addColorStop(0, '#FFFFFF');
+      bodyGrad.addColorStop(0.45, bodyColor);
+      bodyGrad.addColorStop(1, '#7D8CA3');
+
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.moveTo(-56, 11);
+      ctx.lineTo(-56, -3);
+      ctx.lineTo(-32, -8);
+      ctx.lineTo(-12, -18); // Roofline peak
+      ctx.lineTo(22, -17);  // Windshield header
+      ctx.lineTo(48, -5);   // Hood slope
+      ctx.lineTo(64, 2);    // Front nose
+      ctx.lineTo(62, 11);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // 7. Signature Racing Stripe (Violet / Custom Accent)
+      ctx.fillStyle = stripeColor;
+      ctx.beginPath();
+      ctx.moveTo(-54, 2);
+      ctx.lineTo(59, 4);
+      ctx.lineTo(57, 8);
+      ctx.lineTo(-55, 7);
+      ctx.closePath();
+      ctx.fill();
+
+      // 8. Tinted Midnight Cockpit Canopy
+      const glassGrad = ctx.createLinearGradient(-10, -16, 36, -5);
+      glassGrad.addColorStop(0, '#080D1B');
+      glassGrad.addColorStop(0.6, '#101B32');
+      glassGrad.addColorStop(1, 'rgba(53, 221, 245, 0.45)');
+      ctx.fillStyle = glassGrad;
+      ctx.beginPath();
+      ctx.moveTo(-14, -7);
+      ctx.lineTo(-6, -15);
+      ctx.lineTo(20, -14);
+      ctx.lineTo(38, -6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = glowColor;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // 9. Cyan LED Headlight & Taillight Slit
+      ctx.fillStyle = '#35DDF5';
+      ctx.shadowColor = '#35DDF5';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.moveTo(50, 1);
+      ctx.lineTo(63, 3);
+      ctx.lineTo(54, 6);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#FF9B55';
+      ctx.shadowColor = '#FF9B55';
+      ctx.fillRect(-57, -1, 4, 5);
+      ctx.shadowBlur = 0;
+
+      // 10. Detailed Rotating Spoked Wheels (Rear & Front)
+      drawWheel(ctx, -34, 12, 12.5, wheelAngle, glowColor);
+      drawWheel(ctx, 36, 12, 12, wheelAngle, glowColor);
+
+      // 11. Invulnerability / Phase Shield Pulse after collision
+      if (isShielded) {
+        ctx.strokeStyle = 'rgba(53, 221, 245, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(4, 0, 74, 26, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 12. Floating AI Callsign Tag
+      if (label) {
+        ctx.font = '700 10px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(8, 13, 27, 0.8)';
+        ctx.fillRect(-26, -34, 52, 14);
+        ctx.strokeStyle = stripeColor;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(-26, -34, 52, 14);
+        ctx.fillStyle = '#D8E0EA';
+        ctx.fillText(label, 0, -24);
+      }
+
+      ctx.restore();
+    }
+
+    function drawWheel(ctx, wx, wy, radius, angle, rimColor) {
+      ctx.save();
+      ctx.translate(wx, wy);
+
+      // Tire rubber
+      ctx.fillStyle = '#080D1B';
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Metallic rim ring
+      ctx.strokeStyle = '#D8E0EA';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.68, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Neon inner rim glow
+      ctx.strokeStyle = rimColor;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.52, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Rotating 5-spoke turbine blades
+      ctx.rotate(angle);
+      ctx.strokeStyle = '#D8E0EA';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 5; i++) {
+        const a = (i * Math.PI * 2) / 5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * radius * 0.65, Math.sin(a) * radius * 0.65);
+        ctx.stroke();
+      }
+
+      // Center hub
+      ctx.fillStyle = rimColor;
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // --------------------------------------------------------------------------
+    // 5. LAYERED PARALLAX & RESTORATION ENVIRONMENT RENDERER
+    // --------------------------------------------------------------------------
+    class EnvironmentRenderer {
+      constructor(levelIdx) {
+        this.levelIdx = levelIdx;
+        this.skyline = [];
+        this.midStructures = [];
+        this.floraNodes = [];
+        this.initLayers();
+      }
+
+      initLayers() {
+        this.skyline = [];
+        this.midStructures = [];
+        this.floraNodes = [];
+
+        for (let i = 0; i < 18; i++) {
+          this.skyline.push({
+            x: i * 130,
+            w: 75 + (i % 4) * 22,
+            h: 130 + ((i * 47) % 160),
+            spire: i % 3 === 0,
+            damaged: i % 2 === 1
+          });
+        }
+
+        for (let i = 0; i < 14; i++) {
+          this.midStructures.push({
+            x: i * 180,
+            w: 95 + (i % 3) * 30,
+            h: 95 + ((i * 31) % 115),
+            type: i % 3
+          });
+        }
+
+        for (let i = 0; i < 22; i++) {
+          this.floraNodes.push({
+            x: i * 115,
+            size: 16 + (i % 4) * 6,
+            variant: i % 3
+          });
+        }
+      }
+
+      render(ctx, w, h, cameraX, restorationPct, timeSec) {
+        const r = Math.max(0, Math.min(1, restorationPct / 100));
+        const roadTop = h * 0.56;
+        const roadBottom = h * 0.88;
+
+        // 1. Atmospheric Sky Gradient (transitions from polluted dusk/amber haze to crisp midnight-cyan sky)
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, roadTop);
+        if (this.levelIdx === 0) {
+          // Level 1: The Fallen City
+          skyGrad.addColorStop(0, '#080D1B');
+          skyGrad.addColorStop(0.55, r > 0.5 ? '#101B32' : '#181726');
+          skyGrad.addColorStop(1, r > 0.5 ? '#193852' : '#2E2129');
+        } else if (this.levelIdx === 1) {
+          // Level 2: Toxic Wasteland
+          skyGrad.addColorStop(0, '#080D1B');
+          skyGrad.addColorStop(0.5, r > 0.55 ? '#101B32' : '#241822');
+          skyGrad.addColorStop(1, r > 0.55 ? '#154259' : '#45281E');
+        } else {
+          // Level 3: The Last Green Frontier
+          skyGrad.addColorStop(0, '#080D1B');
+          skyGrad.addColorStop(0.5, '#101B32');
+          skyGrad.addColorStop(1, r > 0.4 ? '#154C5E' : '#1E2C3A');
+        }
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, roadTop);
+
+        // 2. Celestial Rift Sun / Atmospheric Orb
+        const orbX = w * 0.78;
+        const orbY = roadTop * 0.36;
+        const orbRadius = Math.min(w, h) * 0.12;
+        const orbGrad = ctx.createRadialGradient(orbX, orbY, 8, orbX, orbY, orbRadius * 1.6);
+        orbGrad.addColorStop(0, r > 0.55 ? 'rgba(53, 221, 245, 0.45)' : 'rgba(255, 155, 85, 0.35)');
+        orbGrad.addColorStop(0.5, 'rgba(146, 114, 242, 0.16)');
+        orbGrad.addColorStop(1, 'rgba(8, 13, 27, 0)');
+        ctx.fillStyle = orbGrad;
+        ctx.beginPath();
+        ctx.arc(orbX, orbY, orbRadius * 1.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Aurora Ribbon in Level 3 or when Restoration > 70%
+        if (this.levelIdx === 2 || r > 0.7) {
+          const auroraAlpha = (this.levelIdx === 2 ? 0.16 : 0) + Math.max(0, (r - 0.65) * 0.45);
+          ctx.save();
+          ctx.strokeStyle = `rgba(53, 221, 245, ${auroraAlpha})`;
+          ctx.lineWidth = 18;
+          ctx.beginPath();
+          for (let ax = 0; ax <= w; ax += 60) {
+            const ay = roadTop * 0.24 + Math.sin(ax * 0.006 + timeSec * 1.2) * 22;
+            if (ax === 0) ctx.moveTo(ax, ay);
+            else ctx.lineTo(ax, ay);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. Far Parallax Skyline (0.15x camera speed)
+        const skySpan = 18 * 130;
+        this.skyline.forEach((b, idx) => {
+          const sx = ((b.x - cameraX * 0.15) % skySpan + skySpan) % skySpan - 140;
+          const by = roadTop - b.h;
+
+          ctx.fillStyle = '#0B1326';
+          ctx.fillRect(sx, by, b.w, b.h);
+
+          // Damaged jagged top before restoration repairs it
+          if (b.damaged && r < 0.5) {
+            ctx.fillStyle = '#080D1B';
+            ctx.beginPath();
+            ctx.moveTo(sx + b.w * 0.4, by);
+            ctx.lineTo(sx + b.w * 0.65, by + 22);
+            ctx.lineTo(sx + b.w, by);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Edge lighting
+          ctx.strokeStyle = r > 0.5 ? 'rgba(53, 221, 245, 0.35)' : 'rgba(146, 114, 242, 0.22)';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(sx, by, b.w, b.h);
+
+          // Restored Building Windows Lighting Up!
+          const litRatio = 0.12 + r * 0.78;
+          ctx.fillStyle = r > 0.55 ? 'rgba(53, 221, 245, 0.42)' : 'rgba(255, 155, 85, 0.24)';
+          for (let wy = by + 16; wy < roadTop - 20; wy += 20) {
+            for (let wx = sx + 12; wx < sx + b.w - 14; wx += 18) {
+              const hash = ((idx * 17 + wy + wx) % 100) / 100;
+              if (hash < litRatio) {
+                ctx.fillRect(wx, wy, 9, 5);
+              }
+            }
+          }
+
+          // Level 3 or High Restoration Cascading Waterfalls
+          if ((this.levelIdx === 2 || r > 0.65) && b.spire) {
+            ctx.fillStyle = `rgba(53, 221, 245, ${0.18 + r * 0.25})`;
+            ctx.fillRect(sx + b.w * 0.38, by + 28, b.w * 0.24, b.h - 28);
+          }
+        });
+
+        // 4. Midground Structures: Refineries (Level 2) / Megastructures (Level 1 & 3)
+        const midSpan = 14 * 180;
+        this.midStructures.forEach((m, idx) => {
+          const mx = ((m.x - cameraX * 0.35) % midSpan + midSpan) % midSpan - 180;
+          const my = roadTop - m.h;
+
+          ctx.fillStyle = '#101B32';
+          ctx.fillRect(mx, my, m.w, m.h);
+          ctx.strokeStyle = 'rgba(216, 224, 234, 0.16)';
+          ctx.strokeRect(mx, my, m.w, m.h);
+
+          if (this.levelIdx === 1) {
+            // Industrial smokestacks / clean hydro-turbines
+            ctx.fillStyle = '#080D1B';
+            ctx.fillRect(mx + 16, my - 34, 14, 34);
+            if (r < 0.6) {
+              // Polluted orange/grey exhaust smoke
+              ctx.fillStyle = `rgba(255, 155, 85, ${(0.6 - r) * 0.35})`;
+              ctx.beginPath();
+              ctx.arc(mx + 23 + Math.sin(timeSec * 2 + idx) * 8, my - 46, 16, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              // Restored spinning clean energy turbine ring
+              ctx.strokeStyle = '#35DDF5';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(mx + 23, my - 34, 12, timeSec * 4, timeSec * 4 + Math.PI * 1.4);
+              ctx.stroke();
+            }
+          } else {
+            // Holographic sign / clean energy pylon
+            const signColor = r > 0.5 ? '#35DDF5' : (idx % 2 === 0 ? '#9272F2' : '#FF9B55');
+            ctx.fillStyle = 'rgba(8, 13, 27, 0.85)';
+            ctx.fillRect(mx + 12, my + 16, m.w - 24, 20);
+            ctx.strokeStyle = signColor;
+            ctx.strokeRect(mx + 12, my + 16, m.w - 24, 20);
+          }
+
+          // Bioluminescent Vines climbing walls as restoration grows
+          if (r > 0.25) {
+            const vineH = m.h * Math.min(1, (r - 0.2) * 1.15);
+            ctx.fillStyle = 'rgba(53, 221, 245, 0.35)';
+            ctx.fillRect(mx + 4, roadTop - vineH, 4, vineH);
+            ctx.fillRect(mx + m.w - 8, roadTop - vineH * 0.85, 4, vineH * 0.85);
+          }
+        });
+
+        // 5. Roadside Flora & Purifying Lakes (0.75x camera speed)
+        const floraSpan = 22 * 115;
+        this.floraNodes.forEach((f) => {
+          const fx = ((f.x - cameraX * 0.75) % floraSpan + floraSpan) % floraSpan - 100;
+
+          if (r > 0.15 || this.levelIdx === 2) {
+            const growth = this.levelIdx === 2 ? Math.max(0.55, r) : r;
+            const rad = f.size * (0.45 + growth * 0.85);
+            // Sleek metallic planter & glowing cyan-emerald canopy
+            ctx.fillStyle = '#101B32';
+            ctx.fillRect(fx - 3, roadTop - rad * 1.2, 6, rad * 1.2);
+            ctx.fillStyle = 'rgba(53, 221, 245, 0.24)';
+            ctx.beginPath();
+            ctx.arc(fx, roadTop - rad * 1.3, rad, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(146, 114, 242, 0.28)';
+            ctx.beginPath();
+            ctx.arc(fx + rad * 0.35, roadTop - rad * 1.1, rad * 0.65, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        // 6. Atmospheric Smog Layer (dissipates as restoration approaches 100%)
+        if (r < 0.85) {
+          const fogAlpha = (0.85 - r) * (this.levelIdx === 1 ? 0.34 : 0.24);
+          const fogGrad = ctx.createLinearGradient(0, roadTop - 90, 0, roadTop);
+          fogGrad.addColorStop(0, 'rgba(8, 13, 27, 0)');
+          fogGrad.addColorStop(1, this.levelIdx === 1 ? `rgba(255, 155, 85, ${fogAlpha})` : `rgba(146, 114, 242, ${fogAlpha * 0.8})`);
+          ctx.fillStyle = fogGrad;
+          ctx.fillRect(0, roadTop - 90, w, 90);
+        }
+
+        // 7. Three-Lane Elevated Futuristic Highway
+        const roadH = roadBottom - roadTop;
+        const roadGrad = ctx.createLinearGradient(0, roadTop, 0, roadBottom);
+        roadGrad.addColorStop(0, '#0C1428');
+        roadGrad.addColorStop(0.5, '#101B32');
+        roadGrad.addColorStop(1, '#080D1B');
+        ctx.fillStyle = roadGrad;
+        ctx.fillRect(0, roadTop, w, roadH);
+
+        // Upper & Lower Guardrails
+        ctx.strokeStyle = r > 0.6 ? '#35DDF5' : '#9272F2';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, roadTop);
+        ctx.lineTo(w, roadTop);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#35DDF5';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, roadBottom);
+        ctx.lineTo(w, roadBottom);
+        ctx.stroke();
+
+        // 3-Lane Dashed Dividers (2 inner lines)
+        const dashOffset = cameraX % 110;
+        for (let lane = 1; lane <= 2; lane++) {
+          const ly = roadTop + (roadH / 3) * lane;
+          ctx.strokeStyle = 'rgba(216, 224, 234, 0.25)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let dx = -dashOffset; dx < w; dx += 110) {
+            ctx.moveTo(dx, ly);
+            ctx.lineTo(dx + 58, ly);
+          }
+          ctx.stroke();
+        }
+
+        // 8. Lower Forefront Reservoir / Abyss (Level 2 Toxic Lake transforms into Clean Cyan Water!)
+        const abyssH = h - roadBottom;
+        if (abyssH > 0) {
+          if (this.levelIdx === 1) {
+            // Toxic lake purifying to clean cyan water
+            const lakeGrad = ctx.createLinearGradient(0, roadBottom, 0, h);
+            if (r < 0.55) {
+              lakeGrad.addColorStop(0, '#3D2419');
+              lakeGrad.addColorStop(1, '#1A1118');
+            } else {
+              lakeGrad.addColorStop(0, '#12465E');
+              lakeGrad.addColorStop(1, '#080D1B');
+            }
+            ctx.fillStyle = lakeGrad;
+            ctx.fillRect(0, roadBottom, w, abyssH);
+
+            // Ripples
+            ctx.strokeStyle = r < 0.55 ? 'rgba(255, 155, 85, 0.35)' : 'rgba(53, 221, 245, 0.45)';
+            ctx.lineWidth = 1.5;
+            for (let rx = -(cameraX * 0.9) % 160; rx < w; rx += 160) {
+              ctx.beginPath();
+              ctx.ellipse(rx + 60, roadBottom + abyssH * 0.48, 42, 6, 0, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          } else {
+            ctx.fillStyle = '#080D1B';
+            ctx.fillRect(0, roadBottom, w, abyssH);
+            // Highway support pylons
+            ctx.fillStyle = '#101B32';
+            for (let px = -(cameraX % 320); px < w; px += 320) {
+              ctx.fillRect(px, roadBottom, 26, abyssH);
+              ctx.fillStyle = '#35DDF5';
+              ctx.fillRect(px + 11, roadBottom, 4, abyssH);
+              ctx.fillStyle = '#101B32';
+            }
+          }
+        }
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 6. CORE RACE SIMULATION & GAME LOOP
+    // --------------------------------------------------------------------------
+    class RaceGame {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+        this.resize();
+
+        this.mode = 'menu'; // 'menu' | 'race' | 'paused' | 'results'
+        this.lastTime = performance.now();
+        this.timeSec = 0;
+
+        this.envRenderer = new EnvironmentRenderer(state.selectedLevel);
+        this.menuCameraX = 0;
+
+        // Active race state
+        this.race = null;
+        this.keys = {};
+        this.touch = { nitro: false };
+
+        // On-Device Neural Eco-AI Director & Hardware Telemetry State
+        this.aiTelemetry = {
+          visible: true,
+          fps: 60,
+          frameCounter: 0,
+          fpsTimer: 0,
+          inferenceMs: 0.12,
+          skillIndex: 1.0,
+          directorMode: 'STANDBY',
+          lastDecision: 'Ready for Track 3 Climate Restoration deployment.',
+          interventions: 0,
+          decisionTimer: 0
+        };
+
+        this.bindInputs();
+        this.initHardwareInfo();
+        window.addEventListener('resize', () => this.resize());
+        requestAnimationFrame((t) => this.loop(t));
+      }
+
+      initHardwareInfo() {
+        const cores = navigator.hardwareConcurrency || 4;
+        const coreEl = document.getElementById('ai-tel-cores');
+        if (coreEl) coreEl.textContent = `CPU ×${cores}`;
+
+        try {
+          const probe = document.createElement('canvas');
+          const gl = probe.getContext('webgl') || probe.getContext('experimental-webgl');
+          const dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
+          let rendererName = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'HARDWARE WEBGL';
+          rendererName = rendererName.replace(/ANGLE \(|, Direct3D.*|\)/g, '').trim();
+          const gpuEl = document.getElementById('ai-tel-gpu');
+          if (gpuEl) gpuEl.textContent = rendererName || 'HARDWARE ACCELERATED';
+        } catch (e) {}
+      }
+
+      toggleTelemetry() {
+        this.aiTelemetry.visible = !this.aiTelemetry.visible;
+        const widget = document.getElementById('intel-ai-widget');
+        if (widget) widget.classList.toggle('hidden', !this.aiTelemetry.visible);
+      }
+
+      resize() {
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+        this.canvas.width = this.width;
+        this.canvas.height = this.height;
+      }
+
+      getLaneY(laneIdx) {
+        const roadTop = this.height * 0.56;
+        const roadH = this.height * 0.32;
+        const laneH = roadH / 3;
+        return roadTop + laneH * laneIdx + laneH * 0.5;
+      }
+
+      bindInputs() {
+        const PREVENT_SCROLL_KEYS = new Set([
+          'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+          'Space', 'PageUp', 'PageDown'
+        ]);
+
+        const KEY_MAP = {
+          throttle: ['KeyW', 'ArrowUp'],
+          brake: ['KeyS', 'ArrowDown'],
+          laneUp: ['KeyD', 'ArrowRight', 'KeyQ', 'PageUp'],
+          laneDown: ['KeyA', 'ArrowLeft', 'KeyE', 'PageDown'],
+          jump: ['ShiftLeft', 'ShiftRight', 'KeyJ', 'KeyZ', 'Enter'],
+          nitro: ['Space', 'KeyX', 'KeyN'],
+          pause: ['Escape', 'KeyP']
+        };
+
+        const syncKeycapVisuals = () => {
+          const isPressed = (action) => (KEY_MAP[action] || []).some((code) => !!this.keys[code]);
+          document.querySelectorAll('[data-keybind]').forEach((el) => {
+            const action = el.getAttribute('data-keybind');
+            if (action === 'nitro') {
+              el.classList.toggle('active-nitro', isPressed('nitro'));
+            } else if (action === 'menuStart') {
+              el.classList.toggle('active-key', !!this.keys['Enter'] || !!this.keys['Space']);
+            } else {
+              el.classList.toggle('active-key', isPressed(action));
+            }
+          });
+        };
+
+        window.addEventListener('keydown', (e) => {
+          if (PREVENT_SCROLL_KEYS.has(e.code)) {
+            e.preventDefault();
+          }
+
+          const isRepeat = !!this.keys[e.code];
+          this.keys[e.code] = true;
+          syncKeycapVisuals();
+
+          // Global Mute Shortcut [M]
+          if (e.code === 'KeyM' && !isRepeat) {
+            state.settings.muted = !state.settings.muted;
+            SaveSystem.save(state);
+            audio.init();
+            audio.applyVolumes();
+            ui.refreshMenu();
+            ui.syncSettingsSliders();
+            return;
+          }
+
+          // Toggle Live Intel Eco-AI Telemetry Overlay [I]
+          if (e.code === 'KeyI' && !isRepeat) {
+            this.toggleTelemetry();
+            return;
+          }
+
+          // Active Gameplay Controls
+          if (this.mode === 'race') {
+            if (!isRepeat) {
+              if (KEY_MAP.laneDown.includes(e.code)) {
+                this.shiftPlayerLane(1); // Lower lane (towards bottom of highway)
+              } else if (KEY_MAP.laneUp.includes(e.code)) {
+                this.shiftPlayerLane(-1); // Upper lane (towards top of highway)
+              } else if (KEY_MAP.jump.includes(e.code)) {
+                this.jumpPlayer();
+              } else if (KEY_MAP.nitro.includes(e.code)) {
+                this.activateNitro();
+              } else if (KEY_MAP.pause.includes(e.code)) {
+                this.togglePause();
+              }
+            }
+          } else if (this.mode === 'paused') {
+            if (!isRepeat) {
+              if (KEY_MAP.pause.includes(e.code)) {
+                this.togglePause();
+              } else if (e.code === 'KeyR') {
+                audio.playClick();
+                this.startRace(state.selectedLevel);
+              }
+            }
+          } else if (this.mode === 'results') {
+            if (!isRepeat) {
+              if (e.code === 'KeyR') {
+                audio.playClick();
+                this.startRace(state.selectedLevel);
+              } else if (e.code === 'Enter' || e.code === 'Space') {
+                audio.playClick();
+                const next = Math.min(LEVELS.length - 1, state.selectedLevel + 1);
+                this.startRace(next);
+              } else if (e.code === 'Escape') {
+                audio.playClick();
+                ui.showMenu();
+              }
+            }
+          } else if (this.mode === 'menu') {
+            if (!isRepeat) {
+              const anyModalOpen = ['modal-levels', 'modal-garage', 'modal-achievements', 'modal-settings', 'modal-about']
+                .some((id) => !document.getElementById(id).classList.contains('hidden'));
+
+              if (e.code === 'Escape' && anyModalOpen) {
+                audio.playClick();
+                ['modal-levels', 'modal-garage', 'modal-achievements', 'modal-settings', 'modal-about']
+                  .forEach((id) => document.getElementById(id).classList.add('hidden'));
+              } else if (!anyModalOpen && (e.code === 'Enter' || e.code === 'Space')) {
+                audio.playClick();
+                this.startRace(state.selectedLevel);
+              }
+            }
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          this.keys[e.code] = false;
+          syncKeycapVisuals();
+        });
+
+        window.addEventListener('blur', () => {
+          this.keys = {};
+          this.touch.nitro = false;
+          syncKeycapVisuals();
+        });
+      }
+
+      startRace(levelIdx) {
+        // Release focus from any clicked UI button so Spacebar/Enter never re-triggers buttons
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+        window.focus();
+
+        state.selectedLevel = levelIdx;
+        SaveSystem.save(state);
+
+        const level = LEVELS[levelIdx];
+        const upg = state.upgrades;
+
+        // Computed Player Stats
+        const maxSpeed = 350 + (upg.engine - 1) * 22;
+        const accelRate = 210 + (upg.accel - 1) * 30;
+        const laneLerp = 11 + (upg.handling - 1) * 2.2;
+        const maxNitro = 100 + (upg.nitro - 1) * 18;
+
+        this.envRenderer = new EnvironmentRenderer(levelIdx);
+
+        // Initialize Player Car (RIFT X1)
+        const player = {
+          worldX: 0,
+          lane: 1, // 0 = top, 1 = middle, 2 = bottom
+          y: this.getLaneY(1),
+          zJump: 0,
+          vz: 0,
+          speed: 140,
+          maxSpeed,
+          accelRate,
+          laneLerp,
+          nitro: maxNitro,
+          maxNitro,
+          isNitro: false,
+          wheelAngle: 0,
+          pitch: 0,
+          invuln: 0,
+          peakSpeedKmh: 0
+        };
+
+        // Initialize 3 Active AI Opponents
+        const aiCars = AI_OPPONENTS.map((cfg, idx) => ({
+          ...cfg,
+          worldX: 40 + idx * 35,
+          lane: idx % 3,
+          y: this.getLaneY(idx % 3),
+          zJump: 0,
+          vz: 0,
+          speed: level.aiBaseSpeed * cfg.speedFactor * 0.85,
+          targetBaseSpeed: level.aiBaseSpeed * cfg.speedFactor,
+          nitroTimer: 1.5 + idx * 1.2,
+          isNitro: false,
+          wheelAngle: 0,
+          aiDecisionTimer: 0.4 + idx * 0.2
+        }));
+
+        // Pre-populate Track Collectibles & Obstacles along the entire track length
+        const entities = this.generateTrackEntities(level);
+
+        this.race = {
+          level,
+          player,
+          aiCars,
+          entities,
+          particles: [],
+          floatingTexts: [],
+          cameraX: 0,
+          shakeTimer: 0,
+          elapsedTime: 0,
+          restoration: 10, // Starts at 10%
+          resources: { energy: 0, water: 0, seeds: 0 },
+          finished: false,
+          position: 1,
+          crashes: 0
+        };
+
+        this.aiTelemetry.interventions = 0;
+        this.aiTelemetry.directorMode = 'ACTIVE SCAN';
+        this.aiTelemetry.lastDecision = 'Monitoring lane velocity & ecosystem recovery rate.';
+
+        this.mode = 'race';
+        audio.startEngine();
+        ui.showHud();
+      }
+
+      generateTrackEntities(level) {
+        const list = [];
+        const step = Math.max(240, 340 - level.id * 35);
+
+        for (let wx = 650; wx < level.length - 350; wx += step) {
+          const lanes = [0, 1, 2];
+          // Shuffle lanes
+          for (let i = lanes.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [lanes[i], lanes[j]] = [lanes[j], lanes[i]];
+          }
+
+          // Guaranteed Collectible in Lane 0
+          const cRoll = Math.random();
+          const cType = cRoll < 0.45 ? 'energy' : (cRoll < 0.75 ? 'water' : 'seeds');
+          list.push({
+            kind: 'collectible',
+            type: cType,
+            worldX: wx,
+            lane: lanes[0],
+            collected: false,
+            bobPhase: Math.random() * Math.PI * 2
+          });
+
+          // 1 or 2 Hazards in remaining lanes (always leaving at least 1 open lane)
+          const hazCount = Math.random() < 0.35 * level.hazardDensity ? 2 : 1;
+          for (let h = 1; h <= hazCount; h++) {
+            const hRoll = Math.random();
+            let hType = 'barricade'; // Jumpable low hazard
+            if (level.id === 1 && hRoll < 0.45) hType = 'toxic_barrel';
+            else if (level.id === 2 && hRoll < 0.45) hType = 'rift_pylon';
+            else if (hRoll > 0.62) hType = 'drone';
+
+            list.push({
+              kind: 'hazard',
+              type: hType,
+              worldX: wx + h * 55,
+              lane: lanes[h],
+              hit: false,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+        return list;
+      }
+
+      shiftPlayerLane(deltaLane) {
+        if (!this.race || this.mode !== 'race') return;
+        const p = this.race.player;
+        const nextLane = Math.max(0, Math.min(2, p.lane + deltaLane));
+        if (nextLane !== p.lane) {
+          p.lane = nextLane;
+          p.pitch = deltaLane * 0.08;
+          audio.playLaneShift();
+        }
+      }
+
+      jumpPlayer() {
+        if (!this.race || this.mode !== 'race') return;
+        const p = this.race.player;
+        if (p.zJump <= 1) {
+          p.vz = 390;
+          audio.playJump();
+          this.spawnParticles(p.worldX - 20, p.y + 12, '#35DDF5', 10);
+        }
+      }
+
+      activateNitro() {
+        if (!this.race || this.mode !== 'race') return;
+        const p = this.race.player;
+        if (!p.isNitro && p.nitro > 15) {
+          p.isNitro = true;
+          audio.playNitro();
+          this.race.shakeTimer = 0.18;
+        }
+      }
+
+      togglePause() {
+        if (this.mode === 'race') {
+          this.mode = 'paused';
+          audio.stopEngine();
+          ui.showPause(true);
+        } else if (this.mode === 'paused') {
+          this.mode = 'race';
+          audio.startEngine();
+          ui.showPause(false);
+          this.lastTime = performance.now();
+        }
+      }
+
+      spawnParticles(worldX, y, color, count = 10) {
+        if (!this.race) return;
+        for (let i = 0; i < count; i++) {
+          this.race.particles.push({
+            worldX,
+            y,
+            vx: (Math.random() - 0.5) * 260,
+            vy: (Math.random() - 0.5) * 180,
+            life: 0.45 + Math.random() * 0.25,
+            maxLife: 0.7,
+            color,
+            size: 2.5 + Math.random() * 3
+          });
+        }
+      }
+
+      spawnFloatingText(worldX, y, text, color) {
+        if (!this.race) return;
+        this.race.floatingTexts.push({
+          worldX,
+          y,
+          text,
+          color,
+          life: 0.95
+        });
+      }
+
+      updateRace(dt) {
+        const r = this.race;
+        const p = r.player;
+        r.elapsedTime += dt;
+
+        // 1. Player Acceleration & Braking
+        const accelInput = this.keys['KeyW'] || this.keys['ArrowUp'];
+        const brakeInput = this.keys['KeyS'] || this.keys['ArrowDown'];
+        const wantsNitro = (
+          this.keys['Space'] || this.keys['KeyX'] || this.keys['KeyN'] || this.touch.nitro
+        ) && p.nitro > 1;
+
+        if (wantsNitro) {
+          p.isNitro = true;
+        } else if (!this.keys['Space'] && !this.keys['KeyX'] && !this.keys['KeyN'] && !this.touch.nitro) {
+          p.isNitro = false;
+        }
+
+        if (p.isNitro) {
+          p.nitro = Math.max(0, p.nitro - 28 * dt);
+          if (p.nitro <= 0.5) {
+            p.isNitro = false;
+          }
+        } else {
+          const regenRate = 9 + (state.upgrades.nitro - 1) * 2.5;
+          p.nitro = Math.min(p.maxNitro, p.nitro + regenRate * dt);
+        }
+
+        const effectiveMax = p.isNitro ? p.maxSpeed * 1.28 : p.maxSpeed;
+        const cruiseSpeed = p.maxSpeed * 0.62;
+
+        if (p.isNitro) {
+          p.speed += p.accelRate * 1.9 * dt;
+        } else if (accelInput) {
+          p.speed += p.accelRate * dt;
+        } else if (brakeInput) {
+          p.speed -= p.accelRate * 1.7 * dt;
+        } else {
+          // Smooth cruise momentum when coasting
+          if (p.speed < cruiseSpeed) {
+            p.speed += p.accelRate * 0.55 * dt;
+          } else {
+            p.speed -= p.accelRate * 0.35 * dt;
+          }
+        }
+
+        p.speed = Math.max(95, Math.min(effectiveMax, p.speed));
+        p.worldX += p.speed * dt;
+        p.wheelAngle += (p.speed * dt) / 12;
+
+        const currentKmh = Math.round(p.speed * 0.85);
+        if (currentKmh > p.peakSpeedKmh) p.peakSpeedKmh = currentKmh;
+
+        // 2. Smooth Lane Interpolation & Jump Physics
+        const targetY = this.getLaneY(p.lane);
+        p.y += (targetY - p.y) * Math.min(1, p.laneLerp * dt);
+        p.pitch *= Math.pow(0.04, dt);
+
+        if (p.zJump > 0 || p.vz !== 0) {
+          p.zJump += p.vz * dt;
+          p.vz -= 1120 * dt;
+          if (p.zJump <= 0) {
+            p.zJump = 0;
+            p.vz = 0;
+            this.spawnParticles(p.worldX, p.y + 14, '#D8E0EA', 6);
+          }
+        }
+
+        if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+
+        // Nitro exhaust trail particles
+        if (p.isNitro && Math.random() < 0.75) {
+          this.spawnParticles(p.worldX - 60, p.y - p.zJump + 4, '#FF9B55', 2);
+        }
+
+        audio.updateEngine(p.speed / p.maxSpeed, p.isNitro);
+
+        // 3. On-Device Neural Eco-AI Director & Utility-Based AI Opponents
+        const t0 = performance.now();
+        this.updateEcoAIDirector(dt);
+
+        r.aiCars.forEach((ai) => {
+          ai.aiDecisionTimer -= dt;
+          if (ai.aiDecisionTimer <= 0) {
+            ai.aiDecisionTimer = 0.35 + Math.random() * 0.3;
+
+            // Multi-criteria Utility Scoring for all 3 lanes (Hazard Avoidance + Collectible Pursuit + Player Blocking)
+            const laneScores = [0, 1, 2].map((laneIdx) => {
+              let utility = laneIdx === ai.lane ? 8 : 0; // slight lane stability preference
+
+              // 1. Evaluate obstacle collision risk in this lane
+              const nearHazard = r.entities.find(
+                (ent) =>
+                  ent.kind === 'hazard' &&
+                  !ent.hit &&
+                  ent.lane === laneIdx &&
+                  ent.worldX > ai.worldX - 20 &&
+                  ent.worldX - ai.worldX < 290
+              );
+              if (nearHazard) {
+                const dist = Math.max(10, nearHazard.worldX - ai.worldX);
+                utility -= 140 * (1 - dist / 300);
+              }
+
+              // 2. Evaluate clean energy collectible reward ahead
+              const nearCell = r.entities.find(
+                (ent) =>
+                  ent.kind === 'collectible' &&
+                  !ent.collected &&
+                  ent.lane === laneIdx &&
+                  ent.worldX > ai.worldX &&
+                  ent.worldX - ai.worldX < 280
+              );
+              if (nearCell) {
+                utility += 32 * ai.aggression;
+              }
+
+              // 3. Tactical drafting / contesting player's lane when close
+              if (Math.abs(ai.worldX - p.worldX) < 180 && laneIdx === p.lane) {
+                utility += 14 * ai.aggression;
+              }
+
+              return { laneIdx, utility };
+            });
+
+            laneScores.sort((a, b) => b.utility - a.utility);
+            ai.lane = laneScores[0].laneIdx;
+          }
+
+          ai.nitroTimer -= dt;
+          if (ai.nitroTimer <= 0) {
+            ai.isNitro = !ai.isNitro;
+            ai.nitroTimer = ai.isNitro ? 1.4 + Math.random() : 2.6 + Math.random() * 2.0;
+          }
+
+          // Adaptive competitive pacing scaled by Eco-AI skill index
+          const distGap = p.worldX - ai.worldX;
+          const rubberBand = Math.max(-35, Math.min(48, distGap * 0.06));
+          const skillFactor = 0.94 + this.aiTelemetry.skillIndex * 0.06;
+          const desiredAiSpeed = (ai.targetBaseSpeed * skillFactor + rubberBand) * (ai.isNitro ? 1.16 : 1);
+
+          ai.speed += (desiredAiSpeed - ai.speed) * Math.min(1, 3.4 * dt);
+          ai.worldX += ai.speed * dt;
+          ai.wheelAngle += (ai.speed * dt) / 12;
+
+          const aiTargetY = this.getLaneY(ai.lane);
+          ai.y += (aiTargetY - ai.y) * Math.min(1, 9.0 * dt);
+        });
+        const t1 = performance.now();
+        this.aiTelemetry.inferenceMs = Math.max(0.05, +(t1 - t0).toFixed(2));
+
+        // 4. Collectibles & Hazards Collision Detection
+        r.entities.forEach((ent) => {
+          if (ent.kind === 'collectible' && !ent.collected) {
+            ent.bobPhase += dt * 4.5;
+            const dx = Math.abs(ent.worldX - p.worldX);
+            if (dx < 58 && ent.lane === p.lane && p.zJump < 58) {
+              ent.collected = true;
+              audio.playCollect(ent.type);
+
+              if (ent.type === 'energy') {
+                r.resources.energy++;
+                r.restoration = Math.min(100, r.restoration + 3.8);
+                p.nitro = Math.min(p.maxNitro, p.nitro + 18);
+                this.spawnParticles(ent.worldX, p.y - 10, '#35DDF5', 14);
+                this.spawnFloatingText(ent.worldX, p.y - 36, '+ENERGY // +NITRO', '#35DDF5');
+              } else if (ent.type === 'water') {
+                r.resources.water++;
+                r.restoration = Math.min(100, r.restoration + 4.4);
+                this.spawnParticles(ent.worldX, p.y - 10, '#9272F2', 14);
+                this.spawnFloatingText(ent.worldX, p.y - 36, '+WATER PURIFIED', '#9272F2');
+              } else {
+                r.resources.seeds++;
+                r.restoration = Math.min(100, r.restoration + 4.8);
+                this.spawnParticles(ent.worldX, p.y - 10, '#D8E0EA', 14);
+                this.spawnFloatingText(ent.worldX, p.y - 36, '+BIO-SEED', '#D8E0EA');
+              }
+            }
+          } else if (ent.kind === 'hazard' && !ent.hit) {
+            ent.phase += dt * 3.5;
+            const dx = Math.abs(ent.worldX - p.worldX);
+            const jumpClearHeight = ent.type === 'drone' ? 68 : 34;
+
+            if (dx < 46 && ent.lane === p.lane && p.zJump < jumpClearHeight) {
+              ent.hit = true;
+              if (p.invuln <= 0) {
+                audio.playCrash();
+                p.speed *= 0.56;
+                p.isNitro = false;
+                p.invuln = 1.1;
+                r.crashes++;
+                r.shakeTimer = 0.35;
+                this.spawnParticles(ent.worldX, p.y - 8, '#FF9B55', 22);
+                this.spawnFloatingText(ent.worldX, p.y - 40, 'IMPACT! -SPEED', '#FF9B55');
+              }
+            }
+          }
+        });
+
+        // 5. Update Particles & Floating Text
+        for (let i = r.particles.length - 1; i >= 0; i--) {
+          const pt = r.particles[i];
+          pt.worldX += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) r.particles.splice(i, 1);
+        }
+
+        for (let i = r.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = r.floatingTexts[i];
+          ft.y -= 36 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) r.floatingTexts.splice(i, 1);
+        }
+
+        if (r.shakeTimer > 0) r.shakeTimer = Math.max(0, r.shakeTimer - dt);
+
+        // 6. Camera Tracking & Live Position Calculation
+        r.cameraX = p.worldX - this.width * 0.22;
+
+        let rank = 1;
+        r.aiCars.forEach((ai) => {
+          if (ai.worldX > p.worldX) rank++;
+        });
+        r.position = rank;
+
+        // 7. Check Finish Line
+        if (p.worldX >= r.level.length && !r.finished) {
+          this.finishRace();
+          return;
+        }
+
+        // 8. Sync HUD
+        ui.updateHud(r, currentKmh);
+      }
+
+      updateEcoAIDirector(dt) {
+        const r = this.race;
+        const p = r.player;
+        const tel = this.aiTelemetry;
+
+        tel.decisionTimer -= dt;
+        if (tel.decisionTimer > 0) return;
+        tel.decisionTimer = 1.25;
+
+        // Compute real-time Player Skill & Environmental Health Index
+        const progress = Math.max(0.05, p.worldX / r.level.length);
+        const expectedRestore = 10 + progress * 75;
+        const restoreDeficit = expectedRestore - r.restoration;
+        const speedRatio = p.speed / p.maxSpeed;
+
+        tel.skillIndex = Math.max(0.75, Math.min(1.35, 0.85 + speedRatio * 0.42 - r.crashes * 0.08));
+
+        // Autonomous Eco-AI Intervention when ecosystem restoration lags behind target curve
+        if (restoreDeficit > 12 && p.worldX < r.level.length - 500) {
+          tel.directorMode = 'ECO-RECOVERY';
+          tel.interventions++;
+          const spawnX = p.worldX + 520;
+          const safeLane = p.lane;
+
+          // Clear immediate hazard in target lane and deploy a Bio-Restoration Cluster
+          r.entities.forEach((ent) => {
+            if (ent.kind === 'hazard' && !ent.hit && Math.abs(ent.worldX - spawnX) < 150 && ent.lane === safeLane) {
+              ent.hit = true;
+            }
+          });
+
+          r.entities.push(
+            { kind: 'collectible', type: 'energy', worldX: spawnX, lane: safeLane, collected: false, bobPhase: 0 },
+            { kind: 'collectible', type: 'seeds', worldX: spawnX + 85, lane: safeLane, collected: false, bobPhase: 1.2 }
+          );
+
+          tel.lastDecision = `Pollution spike detected (-${Math.round(restoreDeficit)}%). Deployed Bio-Recovery cluster in Lane ${safeLane + 1}.`;
+          this.spawnFloatingText(p.worldX + 60, p.y - 54, 'ECO-AI: RECOVERY CLUSTER DEPLOYED', '#35DDF5');
+        } else if (tel.skillIndex > 1.12) {
+          tel.directorMode = 'APEX CHALLENGE';
+          tel.lastDecision = `High pilot telemetry (${tel.skillIndex.toFixed(2)}×). Boosting AI squadron tactical aggression.`;
+        } else {
+          tel.directorMode = 'EQUILIBRIUM';
+          tel.lastDecision = `Ecosystem trajectory nominal (${Math.round(r.restoration)}% restored). Balancing rival pacing.`;
+        }
+      }
+
+      finishRace() {
+        const r = this.race;
+        r.finished = true;
+        this.mode = 'results';
+        audio.stopEngine();
+        audio.playFinish();
+
+        const totalRes = r.resources.energy + r.resources.water + r.resources.seeds;
+        const restorePct = Math.round(r.restoration);
+        const posBonus = [600, 400, 250, 150][r.position - 1] || 150;
+        const restoreBonus = Math.round(restorePct * 6 + totalRes * 15);
+        const creditsEarned = posBonus + restoreBonus;
+        const restorationScore = Math.round(restorePct * 120 + totalRes * 240 + (5 - r.position) * 500);
+
+        state.credits += creditsEarned;
+
+        // Update Level Stats & Unlock Next Sector
+        const lvlIdx = r.level.id;
+        const prevStat = state.levelStats[lvlIdx];
+        if (restorePct > prevStat.bestRestore) prevStat.bestRestore = restorePct;
+        if (!prevStat.bestPos || r.position < prevStat.bestPos) prevStat.bestPos = r.position;
+        if (!prevStat.bestTime || r.elapsedTime < prevStat.bestTime) prevStat.bestTime = r.elapsedTime;
+
+        if (lvlIdx + 1 < LEVELS.length && r.position <= 3) {
+          state.unlockedLevels[lvlIdx + 1] = true;
+        }
+
+        // Check Achievements
+        const newlyUnlocked = [];
+        const unlockAch = (id) => {
+          if (!state.unlockedAchievements.includes(id)) {
+            state.unlockedAchievements.push(id);
+            const ach = ACHIEVEMENTS.find((a) => a.id === id);
+            if (ach) {
+              state.credits += ach.reward;
+              newlyUnlocked.push(`${ach.title} (+${ach.reward} CR)`);
+            }
+          }
+        };
+
+        unlockAch('first_spark');
+        if (r.position === 1) unlockAch('podium_first');
+        if (restorePct >= 80) unlockAch('eco_savior');
+        if (r.player.peakSpeedKmh >= 440) unlockAch('supersonic');
+        if (totalRes >= 25) unlockAch('collector');
+        if (Object.values(state.upgrades).some((v) => v >= 3)) unlockAch('master_tuner');
+
+        SaveSystem.save(state);
+        ui.showResults({
+          level: r.level,
+          position: r.position,
+          timeSec: r.elapsedTime,
+          resources: r.resources,
+          restorePct,
+          restorationScore,
+          creditsEarned,
+          newlyUnlocked,
+          aiInterventions: this.aiTelemetry.interventions,
+          finalSkillIndex: this.aiTelemetry.skillIndex
+        });
+      }
+
+      renderRace() {
+        const r = this.race;
+        const ctx = this.ctx;
+        ctx.save();
+
+        // Camera impact shake
+        if (r.shakeTimer > 0) {
+          const mag = r.shakeTimer * 24;
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+
+        // 1. Parallax Environment & Live Restoration Visuals
+        this.envRenderer.render(ctx, this.width, this.height, r.cameraX, r.restoration, this.timeSec);
+
+        // 2. Finish Line Archway
+        const finishScreenX = r.level.length - r.cameraX;
+        if (finishScreenX > -120 && finishScreenX < this.width + 120) {
+          const roadTop = this.height * 0.56;
+          const roadBottom = this.height * 0.88;
+          ctx.save();
+          ctx.strokeStyle = '#35DDF5';
+          ctx.lineWidth = 6;
+          ctx.setLineDash([14, 10]);
+          ctx.beginPath();
+          ctx.moveTo(finishScreenX, roadTop);
+          ctx.lineTo(finishScreenX, roadBottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Overhead holographic banner
+          ctx.fillStyle = 'rgba(8, 13, 27, 0.9)';
+          ctx.fillRect(finishScreenX - 65, roadTop - 44, 130, 28);
+          ctx.strokeStyle = '#35DDF5';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(finishScreenX - 65, roadTop - 44, 130, 28);
+          ctx.fillStyle = '#35DDF5';
+          ctx.font = '800 12px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('FINISH GATE', finishScreenX, roadTop - 26);
+          ctx.restore();
+        }
+
+        // 3. Depth-Sorted Renderables (Collectibles, Hazards, AI Cars, Player RIFT X1)
+        const drawList = [];
+
+        r.entities.forEach((ent) => {
+          if (ent.collected || ent.hit) return;
+          const sx = ent.worldX - r.cameraX;
+          if (sx < -100 || sx > this.width + 100) return;
+          const sy = this.getLaneY(ent.lane);
+          drawList.push({
+            sortY: sy,
+            draw: () => this.drawEntity(ctx, ent, sx, sy)
+          });
+        });
+
+        r.aiCars.forEach((ai) => {
+          const sx = ai.worldX - r.cameraX;
+          if (sx < -140 || sx > this.width + 140) return;
+          drawList.push({
+            sortY: ai.y,
+            draw: () =>
+              drawFuturisticCar(ctx, {
+                x: sx,
+                y: ai.y,
+                scale: 0.94,
+                bodyColor: ai.body,
+                stripeColor: ai.stripe,
+                glowColor: ai.glow,
+                wheelAngle: ai.wheelAngle,
+                isNitro: ai.isNitro,
+                label: ai.name
+              })
+          });
+        });
+
+        const p = r.player;
+        const livery = LIVERIES.find((l) => l.id === state.selectedLivery) || LIVERIES[0];
+        drawList.push({
+          sortY: p.y,
+          draw: () =>
+            drawFuturisticCar(ctx, {
+              x: p.worldX - r.cameraX,
+              y: p.y,
+              zJump: p.zJump,
+              scale: 1,
+              bodyColor: '#D8E0EA',
+              stripeColor: livery.stripe,
+              glowColor: livery.glow,
+              wheelAngle: p.wheelAngle,
+              pitch: p.pitch,
+              isNitro: p.isNitro,
+              isShielded: p.invuln > 0
+            })
+        });
+
+        drawList.sort((a, b) => a.sortY - b.sortY);
+        drawList.forEach((item) => item.draw());
+
+        // 4. Particles & Floating Feedback Popups
+        r.particles.forEach((pt) => {
+          const sx = pt.worldX - r.cameraX;
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(sx, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        r.floatingTexts.forEach((ft) => {
+          const sx = ft.worldX - r.cameraX;
+          ctx.globalAlpha = Math.max(0, Math.min(1, ft.life * 1.4));
+          ctx.font = '800 12px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, sx, ft.y);
+        });
+        ctx.globalAlpha = 1;
+
+        // 5. High-Speed Nitro Motion Streaks
+        if (p.isNitro) {
+          ctx.strokeStyle = 'rgba(53, 221, 245, 0.28)';
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 14; i++) {
+            const sy = ((i * 97 + Math.floor(this.timeSec * 600)) % this.height);
+            const sx = this.width - (((this.timeSec * 2400 + i * 210) % (this.width + 260)));
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx + 130, sy);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      drawEntity(ctx, ent, sx, sy) {
+        ctx.save();
+        if (ent.kind === 'collectible') {
+          const bob = Math.sin(ent.bobPhase) * 5;
+          ctx.translate(sx, sy - 10 + bob);
+
+          const color =
+            ent.type === 'energy' ? '#35DDF5' : ent.type === 'water' ? '#9272F2' : '#D8E0EA';
+
+          // Outer glow halo
+          ctx.fillStyle = color;
+          ctx.globalAlpha = 0.24;
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          // Sleek diamond/hex capsule
+          ctx.fillStyle = '#080D1B';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(0, -14);
+          ctx.lineTo(12, 0);
+          ctx.lineTo(0, 14);
+          ctx.lineTo(-12, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Hazard rendering
+          ctx.translate(sx, sy);
+          if (ent.type === 'drone') {
+            const hover = Math.sin(ent.phase) * 7;
+            ctx.translate(0, -24 + hover);
+            ctx.fillStyle = '#101B32';
+            ctx.strokeStyle = '#FF9B55';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 22, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Warning scanner eye
+            ctx.fillStyle = '#FF9B55';
+            ctx.beginPath();
+            ctx.arc(0, 0, 5, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (ent.type === 'toxic_barrel') {
+            ctx.fillStyle = '#1E1A24';
+            ctx.strokeStyle = '#FF9B55';
+            ctx.lineWidth = 2;
+            ctx.fillRect(-13, -16, 26, 28);
+            ctx.strokeRect(-13, -16, 26, 28);
+            ctx.fillStyle = '#FF9B55';
+            ctx.fillRect(-11, -5, 22, 6);
+          } else if (ent.type === 'rift_pylon') {
+            ctx.fillStyle = '#101B32';
+            ctx.strokeStyle = '#9272F2';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-14, 12);
+            ctx.lineTo(0, -22);
+            ctx.lineTo(14, 12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#FF9B55';
+            ctx.beginPath();
+            ctx.arc(0, -6, 4, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Jumpable Low Barricade
+            ctx.fillStyle = '#101B32';
+            ctx.strokeStyle = '#FF9B55';
+            ctx.lineWidth = 2;
+            ctx.fillRect(-20, -8, 40, 18);
+            ctx.strokeRect(-20, -8, 40, 18);
+            ctx.fillStyle = '#FF9B55';
+            ctx.fillRect(-16, -4, 12, 10);
+            ctx.fillRect(4, -4, 12, 10);
+          }
+        }
+        ctx.restore();
+      }
+
+      renderMenuBackground(dt) {
+        this.menuCameraX += 210 * dt;
+        this.envRenderer.render(this.ctx, this.width, this.height, this.menuCameraX, 68, this.timeSec);
+
+        const livery = LIVERIES.find((l) => l.id === state.selectedLivery) || LIVERIES[0];
+        drawFuturisticCar(this.ctx, {
+          x: this.width * 0.72,
+          y: this.getLaneY(1),
+          scale: 1.25,
+          bodyColor: '#D8E0EA',
+          stripeColor: livery.stripe,
+          glowColor: livery.glow,
+          wheelAngle: this.menuCameraX / 12,
+          isNitro: true
+        });
+      }
+
+      loop(now) {
+        const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+        this.lastTime = now;
+        this.timeSec += dt;
+
+        // Real-time FPS & Telemetry Updater
+        const tel = this.aiTelemetry;
+        tel.frameCounter++;
+        tel.fpsTimer += dt;
+        if (tel.fpsTimer >= 0.4) {
+          tel.fps = Math.min(144, Math.round(tel.frameCounter / tel.fpsTimer));
+          tel.frameCounter = 0;
+          tel.fpsTimer = 0;
+          if (tel.visible) {
+            const fpsEl = document.getElementById('ai-tel-fps');
+            const latEl = document.getElementById('ai-tel-latency');
+            const modeEl = document.getElementById('ai-tel-mode');
+            const decEl = document.getElementById('ai-tel-decision');
+            const skillEl = document.getElementById('ai-tel-skill');
+            if (fpsEl) fpsEl.textContent = `${tel.fps} FPS`;
+            if (latEl) latEl.textContent = `${tel.inferenceMs.toFixed(2)} ms`;
+            if (modeEl) modeEl.textContent = tel.directorMode;
+            if (decEl) decEl.textContent = tel.lastDecision;
+            if (skillEl) skillEl.textContent = `SKILL ${tel.skillIndex.toFixed(2)}×`;
+          }
+        }
+
+        if (this.mode === 'race') {
+          this.updateRace(dt);
+          this.renderRace();
+        } else if (this.mode === 'paused' || this.mode === 'results') {
+          if (this.race) this.renderRace();
+        } else {
+          this.renderMenuBackground(dt);
+        }
+
+        requestAnimationFrame((t) => this.loop(t));
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 7. UI & SCREEN CONTROLLER
+    // --------------------------------------------------------------------------
+    class UIController {
+      constructor() {
+        this.bindEvents();
+        this.refreshMenu();
+        this.syncSettingsSliders();
+      }
+
+      bindEvents() {
+        // Track 3 Brief Modal
+        document.getElementById('btn-menu-about').addEventListener('click', () => {
+          audio.playClick();
+          document.getElementById('modal-about').classList.remove('hidden');
+        });
+
+        // Intel On-Device AI Telemetry Toggles
+        document.getElementById('btn-menu-telemetry').addEventListener('click', () => {
+          audio.playClick();
+          game.toggleTelemetry();
+        });
+        document.getElementById('btn-hud-telemetry').addEventListener('click', () => {
+          audio.playClick();
+          game.toggleTelemetry();
+        });
+        document.getElementById('btn-close-telemetry').addEventListener('click', () => {
+          audio.playClick();
+          game.toggleTelemetry();
+        });
+
+        // Main Menu Navigation
+        document.getElementById('nav-play').addEventListener('click', () => {
+          audio.playClick();
+          game.startRace(state.selectedLevel);
+        });
+
+        document.getElementById('nav-levels').addEventListener('click', () => {
+          audio.playClick();
+          this.renderLevelsModal();
+          document.getElementById('modal-levels').classList.remove('hidden');
+        });
+
+        document.getElementById('nav-garage').addEventListener('click', () => {
+          audio.playClick();
+          this.renderGarageModal();
+          document.getElementById('modal-garage').classList.remove('hidden');
+        });
+
+        document.getElementById('nav-achievements').addEventListener('click', () => {
+          audio.playClick();
+          this.renderAchievementsModal();
+          document.getElementById('modal-achievements').classList.remove('hidden');
+        });
+
+        document.getElementById('nav-settings').addEventListener('click', () => {
+          audio.playClick();
+          this.syncSettingsSliders();
+          document.getElementById('modal-settings').classList.remove('hidden');
+        });
+
+        document.querySelectorAll('.close-modal').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            audio.playClick();
+            ['modal-levels', 'modal-garage', 'modal-achievements', 'modal-settings', 'modal-about'].forEach((id) =>
+              document.getElementById(id).classList.add('hidden')
+            );
+            this.refreshMenu();
+          });
+        });
+
+        // Quick Mute Toggle
+        document.getElementById('btn-menu-mute').addEventListener('click', () => {
+          state.settings.muted = !state.settings.muted;
+          SaveSystem.save(state);
+          audio.init();
+          audio.applyVolumes();
+          this.refreshMenu();
+          this.syncSettingsSliders();
+        });
+
+        // Settings Sliders
+        const bindSlider = (id, key, labelId) => {
+          const el = document.getElementById(id);
+          el.addEventListener('input', () => {
+            const val = Number(el.value) / 100;
+            state.settings[key] = val;
+            document.getElementById(labelId).textContent = `${el.value}%`;
+            SaveSystem.save(state);
+            audio.init();
+            audio.applyVolumes();
+          });
+        };
+        bindSlider('set-master', 'master', 'set-master-val');
+        bindSlider('set-music', 'music', 'set-music-val');
+        bindSlider('set-sfx', 'sfx', 'set-sfx-val');
+
+        document.getElementById('set-mute-toggle').addEventListener('click', () => {
+          state.settings.muted = !state.settings.muted;
+          SaveSystem.save(state);
+          audio.init();
+          audio.applyVolumes();
+          this.syncSettingsSliders();
+          this.refreshMenu();
+        });
+
+        document.getElementById('btn-reset-save').addEventListener('click', () => {
+          state = SaveSystem.reset();
+          audio.playClick();
+          this.refreshMenu();
+          this.syncSettingsSliders();
+          game.envRenderer = new EnvironmentRenderer(state.selectedLevel);
+        });
+
+        // HUD & Touch Controls
+        document.getElementById('btn-hud-pause').addEventListener('click', () => game.togglePause());
+        document.getElementById('ctrl-lane-up').addEventListener('click', () => game.shiftPlayerLane(-1));
+        document.getElementById('ctrl-lane-down').addEventListener('click', () => game.shiftPlayerLane(1));
+        document.getElementById('ctrl-jump').addEventListener('click', () => game.jumpPlayer());
+
+        const nitroBtn = document.getElementById('ctrl-nitro');
+        nitroBtn.addEventListener('pointerdown', () => {
+          game.touch.nitro = true;
+          game.activateNitro();
+        });
+        nitroBtn.addEventListener('pointerup', () => (game.touch.nitro = false));
+        nitroBtn.addEventListener('pointerleave', () => (game.touch.nitro = false));
+
+        // Pause Menu Actions
+        document.getElementById('btn-pause-resume').addEventListener('click', () => {
+          audio.playClick();
+          game.togglePause();
+        });
+        document.getElementById('btn-pause-restart').addEventListener('click', () => {
+          audio.playClick();
+          document.getElementById('modal-pause').classList.add('hidden');
+          game.startRace(state.selectedLevel);
+        });
+        document.getElementById('btn-pause-settings').addEventListener('click', () => {
+          audio.playClick();
+          this.syncSettingsSliders();
+          document.getElementById('modal-settings').classList.remove('hidden');
+        });
+        document.getElementById('btn-pause-menu').addEventListener('click', () => {
+          audio.playClick();
+          this.showMenu();
+        });
+
+        // Results Modal Actions
+        document.getElementById('btn-res-next').addEventListener('click', () => {
+          audio.playClick();
+          const next = Math.min(LEVELS.length - 1, state.selectedLevel + 1);
+          game.startRace(next);
+        });
+        document.getElementById('btn-res-retry').addEventListener('click', () => {
+          audio.playClick();
+          game.startRace(state.selectedLevel);
+        });
+        document.getElementById('btn-res-garage').addEventListener('click', () => {
+          audio.playClick();
+          this.showMenu();
+          this.renderGarageModal();
+          document.getElementById('modal-garage').classList.remove('hidden');
+        });
+        document.getElementById('btn-res-menu').addEventListener('click', () => {
+          audio.playClick();
+          this.showMenu();
+        });
+      }
+
+      syncSettingsSliders() {
+        const s = state.settings;
+        document.getElementById('set-master').value = Math.round(s.master * 100);
+        document.getElementById('set-master-val').textContent = `${Math.round(s.master * 100)}%`;
+        document.getElementById('set-music').value = Math.round(s.music * 100);
+        document.getElementById('set-music-val').textContent = `${Math.round(s.music * 100)}%`;
+        document.getElementById('set-sfx').value = Math.round(s.sfx * 100);
+        document.getElementById('set-sfx-val').textContent = `${Math.round(s.sfx * 100)}%`;
+        document.getElementById('set-mute-toggle').textContent = s.muted ? 'MUTED' : 'UNMUTED';
+      }
+
+      refreshMenu() {
+        const lvl = LEVELS[state.selectedLevel];
+        const livery = LIVERIES.find((l) => l.id === state.selectedLivery) || LIVERIES[0];
+        const bestRestore = state.levelStats[state.selectedLevel]?.bestRestore || 0;
+
+        document.getElementById('menu-credits').textContent = `${state.credits.toLocaleString()} CR`;
+        document.getElementById('menu-selected-level').textContent = `${lvl.code} — ${lvl.name}`;
+        document.getElementById('menu-selected-diff').textContent = `DIFFICULTY: ${lvl.difficulty}`;
+        document.getElementById('menu-selected-restore').textContent = `${bestRestore}%`;
+        document.getElementById('menu-car-livery').textContent = `RIFT X1 (${livery.name})`;
+        document.getElementById('menu-ach-count').textContent = `${state.unlockedAchievements.length}/${ACHIEVEMENTS.length}`;
+
+        document.getElementById('mute-icon').textContent = state.settings.muted ? '🔇' : '🔊';
+        document.getElementById('mute-label').textContent = state.settings.muted ? 'MUTED' : 'AUDIO ON';
+      }
+
+      showMenu() {
+        game.mode = 'menu';
+        audio.stopEngine();
+        document.getElementById('gameplay-hud').classList.add('hidden');
+        document.getElementById('modal-pause').classList.add('hidden');
+        document.getElementById('modal-results').classList.add('hidden');
+        document.getElementById('screen-menu').classList.remove('hidden');
+        game.envRenderer = new EnvironmentRenderer(state.selectedLevel);
+        this.refreshMenu();
+      }
+
+      showHud() {
+        document.getElementById('screen-menu').classList.add('hidden');
+        document.getElementById('modal-levels').classList.add('hidden');
+        document.getElementById('modal-garage').classList.add('hidden');
+        document.getElementById('modal-pause').classList.add('hidden');
+        document.getElementById('modal-results').classList.add('hidden');
+        document.getElementById('gameplay-hud').classList.remove('hidden');
+
+        const lvl = LEVELS[state.selectedLevel];
+        document.getElementById('hud-level-title').textContent = `${lvl.code}: ${lvl.name}`;
+      }
+
+      showPause(isPaused) {
+        document.getElementById('modal-pause').classList.toggle('hidden', !isPaused);
+      }
+
+      updateHud(r, currentKmh) {
+        const ord = ['1st', '2nd', '3rd', '4th'][r.position - 1] || `${r.position}th`;
+        document.getElementById('hud-pos').textContent = ord;
+
+        const mins = Math.floor(r.elapsedTime / 60);
+        const secs = (r.elapsedTime % 60).toFixed(1).padStart(4, '0');
+        document.getElementById('hud-timer').textContent = `${String(mins).padStart(2, '0')}:${secs}`;
+
+        const distPct = Math.min(100, Math.max(0, (r.player.worldX / r.level.length) * 100));
+        document.getElementById('hud-dist-pct').textContent = `${Math.round(distPct)}%`;
+        document.getElementById('hud-dist-bar').style.width = `${distPct}%`;
+        document.getElementById('marker-player').style.left = `calc(${distPct}% - 7px)`;
+
+        r.aiCars.forEach((ai, idx) => {
+          const aiPct = Math.min(100, Math.max(0, (ai.worldX / r.level.length) * 100));
+          const el = document.getElementById(`marker-ai-${idx}`);
+          if (el) el.style.left = `calc(${aiPct}% - 5px)`;
+        });
+
+        const restPct = Math.round(r.restoration);
+        document.getElementById('hud-restore-pct').textContent = `${restPct}%`;
+        document.getElementById('hud-restore-bar').style.width = `${restPct}%`;
+
+        document.getElementById('hud-res-energy').textContent = r.resources.energy;
+        document.getElementById('hud-res-water').textContent = r.resources.water;
+        document.getElementById('hud-res-seeds').textContent = r.resources.seeds;
+
+        document.getElementById('hud-speed').textContent = String(currentKmh).padStart(3, '0');
+
+        const nitroPct = Math.round((r.player.nitro / r.player.maxNitro) * 100);
+        document.getElementById('hud-nitro-pct').textContent = `${nitroPct}%`;
+        document.getElementById('hud-nitro-bar').style.width = `${nitroPct}%`;
+        document.getElementById('hud-nitro-status').textContent = r.player.isNitro
+          ? 'OVERDRIVE ACTIVE'
+          : nitroPct > 15
+          ? 'PLASMA READY'
+          : 'RECHARGING...';
+      }
+
+      renderLevelsModal() {
+        const grid = document.getElementById('levels-grid');
+        grid.innerHTML = '';
+
+        LEVELS.forEach((lvl, idx) => {
+          const unlocked = state.unlockedLevels[idx];
+          const stats = state.levelStats[idx];
+          const isSelected = state.selectedLevel === idx;
+
+          const card = document.createElement('div');
+          card.className = `rift-card rounded-2xl p-5 flex flex-col justify-between ${
+            isSelected ? 'border-[#35DDF5] bg-[#162544]/90' : ''
+          }`;
+
+          card.innerHTML = `
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-display text-xs font-bold text-[#35DDF5]">${lvl.code}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#080D1B] text-[#FF9B55] border border-[#FF9B55]/40">${lvl.difficulty}</span>
+              </div>
+              <h3 class="font-display text-lg font-black text-white mb-2">${lvl.name}</h3>
+              <p class="text-xs text-[#D8E0EA]/80 leading-relaxed mb-4">${lvl.description}</p>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-[#D8E0EA]/65">Best Restoration</span>
+                <span class="font-display font-bold text-[#35DDF5]">${stats.bestRestore}%</span>
+              </div>
+              <div class="w-full h-2 bg-[#080D1B] rounded-full overflow-hidden mb-4">
+                <div class="h-full bg-gradient-to-r from-[#9272F2] to-[#35DDF5]" style="width: ${stats.bestRestore}%"></div>
+              </div>
+              <button class="rift-btn ${isSelected ? 'rift-btn-primary' : ''} w-full py-2.5 rounded-xl text-xs font-bold" ${
+                unlocked ? '' : 'disabled'
+              }>
+                ${unlocked ? (isSelected ? '▶ LAUNCH SECTOR' : 'SELECT & RACE') : '🔒 COMPLETE PREVIOUS SECTOR'}
+              </button>
+            </div>
+          `;
+
+          if (unlocked) {
+            card.querySelector('button').addEventListener('click', () => {
+              audio.playClick();
+              state.selectedLevel = idx;
+              SaveSystem.save(state);
+              game.startRace(idx);
+            });
+          }
+          grid.appendChild(card);
+        });
+      }
+
+      renderGarageModal() {
+        document.getElementById('garage-credits').textContent = `${state.credits.toLocaleString()} CR`;
+
+        const upg = state.upgrades;
+        const topKmh = Math.round((350 + (upg.engine - 1) * 22) * 0.85);
+        document.getElementById('stat-speed-val').textContent = `${topKmh} KM/H`;
+        document.getElementById('stat-speed-bar').style.width = `${45 + upg.engine * 11}%`;
+
+        document.getElementById('stat-accel-val').textContent = `LVL ${upg.accel}/5`;
+        document.getElementById('stat-accel-bar').style.width = `${upg.accel * 20}%`;
+
+        document.getElementById('stat-hand-val').textContent = `LVL ${upg.handling}/5`;
+        document.getElementById('stat-hand-bar').style.width = `${upg.handling * 20}%`;
+
+        const nitroPct = 100 + (upg.nitro - 1) * 18;
+        document.getElementById('stat-nitro-val').textContent = `${nitroPct}%`;
+        document.getElementById('stat-nitro-bar').style.width = `${45 + upg.nitro * 11}%`;
+
+        // Render Livery Preview on Garage Canvas
+        const livery = LIVERIES.find((l) => l.id === state.selectedLivery) || LIVERIES[0];
+        document.getElementById('garage-livery-badge').textContent = livery.name;
+
+        const pCanvas = document.getElementById('garage-preview-canvas');
+        const pCtx = pCanvas.getContext('2d');
+        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+        // Subtle floor grid
+        pCtx.strokeStyle = 'rgba(53, 221, 245, 0.16)';
+        pCtx.beginPath();
+        pCtx.moveTo(20, 132);
+        pCtx.lineTo(360, 132);
+        pCtx.stroke();
+
+        drawFuturisticCar(pCtx, {
+          x: 190,
+          y: 96,
+          scale: 1.65,
+          bodyColor: '#D8E0EA',
+          stripeColor: livery.stripe,
+          glowColor: livery.glow,
+          wheelAngle: 0.4,
+          isNitro: true
+        });
+
+        // Render Livery Selector Buttons
+        const livContainer = document.getElementById('livery-buttons');
+        livContainer.innerHTML = '';
+        LIVERIES.forEach((liv) => {
+          const owned = state.unlockedLiveries.includes(liv.id);
+          const active = state.selectedLivery === liv.id;
+          const btn = document.createElement('button');
+          btn.className = `p-2 rounded-xl border text-center transition ${
+            active
+              ? 'border-[#35DDF5] bg-[#162544]'
+              : 'border-[#D8E0EA]/20 bg-[#080D1B] hover:border-[#9272F2]'
+          }`;
+          btn.innerHTML = `
+            <div class="w-5 h-5 rounded-full mx-auto mb-1 border border-white/50" style="background:${liv.stripe}"></div>
+            <div class="font-display text-[9px] font-bold text-white truncate">${liv.name.split(' ')[0]}</div>
+            <div class="text-[9px] text-[#35DDF5]">${owned ? (active ? 'ACTIVE' : 'EQUIP') : `${liv.cost} CR`}</div>
+          `;
+          btn.addEventListener('click', () => {
+            if (owned) {
+              audio.playClick();
+              state.selectedLivery = liv.id;
+              SaveSystem.save(state);
+              this.renderGarageModal();
+            } else if (state.credits >= liv.cost) {
+              audio.playCollect('energy');
+              state.credits -= liv.cost;
+              state.unlockedLiveries.push(liv.id);
+              state.selectedLivery = liv.id;
+              SaveSystem.save(state);
+              this.renderGarageModal();
+            }
+          });
+          livContainer.appendChild(btn);
+        });
+
+        // Render Subsystem Upgrade Cards
+        const upgList = document.getElementById('garage-upgrades-list');
+        upgList.innerHTML = '';
+        UPGRADES.forEach((item) => {
+          const curLvl = state.upgrades[item.id];
+          const isMax = curLvl >= item.maxLevel;
+          const cost = item.baseCost * curLvl;
+          const canAfford = state.credits >= cost;
+
+          const card = document.createElement('div');
+          card.className = 'rift-card rounded-2xl p-4 flex flex-col justify-between';
+          card.innerHTML = `
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <span class="font-display text-xs font-bold text-white">${item.name}</span>
+                <span class="font-display text-xs font-black text-[#35DDF5]">LVL ${curLvl}/${item.maxLevel}</span>
+              </div>
+              <p class="text-xs text-[#D8E0EA]/75 mb-3">${item.statLabel}</p>
+              <div class="flex gap-1.5 mb-4">
+                ${Array.from({ length: item.maxLevel })
+                  .map(
+                    (_, i) =>
+                      `<div class="h-1.5 flex-1 rounded-full ${
+                        i < curLvl ? 'bg-[#35DDF5]' : 'bg-[#080D1B]'
+                      }"></div>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+            <button class="rift-btn ${!isMax && canAfford ? 'rift-btn-primary' : ''} w-full py-2.5 rounded-xl text-xs font-bold" ${
+              isMax || !canAfford ? 'disabled' : ''
+            }>
+              ${isMax ? 'MAXED OUT' : `UPGRADE — ${cost} CR`}
+            </button>
+          `;
+
+          if (!isMax && canAfford) {
+            card.querySelector('button').addEventListener('click', () => {
+              audio.playCollect('water');
+              state.credits -= cost;
+              state.upgrades[item.id] = curLvl + 1;
+              SaveSystem.save(state);
+              this.renderGarageModal();
+            });
+          }
+          upgList.appendChild(card);
+        });
+      }
+
+      renderAchievementsModal() {
+        const grid = document.getElementById('achievements-grid');
+        grid.innerHTML = '';
+
+        ACHIEVEMENTS.forEach((ach) => {
+          const unlocked = state.unlockedAchievements.includes(ach.id);
+          const card = document.createElement('div');
+          card.className = `rift-card rounded-xl p-4 flex items-start gap-3.5 ${
+            unlocked ? 'border-[#35DDF5]/60' : 'opacity-60'
+          }`;
+          card.innerHTML = `
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center font-display text-lg shrink-0 ${
+              unlocked ? 'bg-[#35DDF5]/20 text-[#35DDF5] border border-[#35DDF5]' : 'bg-[#080D1B] text-[#D8E0EA]/40'
+            }">
+              ${unlocked ? '🏆' : '🔒'}
+            </div>
+            <div class="flex-1">
+              <div class="flex justify-between items-center">
+                <h4 class="font-display text-sm font-bold text-white">${ach.title}</h4>
+                <span class="font-display text-xs font-bold text-[#9272F2]">+${ach.reward} CR</span>
+              </div>
+              <p class="text-xs text-[#D8E0EA]/80 mt-1">${ach.desc}</p>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      showResults(summary) {
+        document.getElementById('gameplay-hud').classList.add('hidden');
+        document.getElementById('modal-results').classList.remove('hidden');
+
+        const ord = ['1ST PLACE — VICTORY', '2ND PLACE — PODIUM', '3RD PLACE — QUALIFIED', '4TH PLACE — COMPLETED'];
+        document.getElementById('res-subtitle').textContent = `${summary.level.code} // ${summary.level.name}`;
+        document.getElementById('res-title').textContent = ord[summary.position - 1] || 'SECTOR COMPLETE';
+
+        const mins = Math.floor(summary.timeSec / 60);
+        const secs = (summary.timeSec % 60).toFixed(1).padStart(4, '0');
+        document.getElementById('res-time').textContent = `${String(mins).padStart(2, '0')}:${secs}`;
+
+        document.getElementById('res-restore-badge').textContent = `${summary.restorePct}% RESTORED`;
+        document.getElementById('res-restore-bar').style.width = `${summary.restorePct}%`;
+
+        document.getElementById('res-cells').textContent = summary.resources.energy;
+        document.getElementById('res-water').textContent = summary.resources.water;
+        document.getElementById('res-seeds').textContent = summary.resources.seeds;
+
+        document.getElementById('res-score').textContent = summary.restorationScore.toLocaleString();
+        document.getElementById('res-credits').textContent = `+${summary.creditsEarned.toLocaleString()} CR`;
+
+        const aiIntEl = document.getElementById('res-ai-interventions');
+        const aiSumEl = document.getElementById('res-ai-summary');
+        if (aiIntEl && aiSumEl) {
+          aiIntEl.textContent = `${summary.aiInterventions || 0} ECO-INTERVENTIONS`;
+          aiSumEl.textContent = `On-Device Eco-AI Director adapted rival utility pathfinding to a ${
+            (summary.finalSkillIndex || 1).toFixed(2)
+          }× skill index and deployed ${summary.aiInterventions || 0} targeted bio-recovery clusters during the run.`;
+        }
+
+        const achBox = document.getElementById('res-achievements-box');
+        if (summary.newlyUnlocked.length > 0) {
+          achBox.classList.remove('hidden');
+          document.getElementById('res-achievements-text').textContent = summary.newlyUnlocked.join('  •  ');
+        } else {
+          achBox.classList.add('hidden');
+        }
+
+        const nextBtn = document.getElementById('btn-res-next');
+        if (summary.level.id >= LEVELS.length - 1) {
+          nextBtn.textContent = 'REPLAY FINAL SECTOR ▶';
+        } else if (state.unlockedLevels[summary.level.id + 1]) {
+          nextBtn.textContent = `NEXT: ${LEVELS[summary.level.id + 1].code} ▶`;
+        } else {
+          nextBtn.textContent = 'FINISH TOP 3 TO UNLOCK NEXT';
+        }
+      }
+    }
+
+    // Boot Game & UI on Window Load
+    let game;
+    let ui;
+    window.addEventListener('load', () => {
+      game = new RaceGame(document.getElementById('race-canvas'));
+      ui = new UIController();
+    });
+  </script>
+</body>
+</html>
